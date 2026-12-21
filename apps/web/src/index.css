@@ -19,3 +19,12 @@
     @apply bg-blue-800 text-white hover:bg-blue-900 dark:bg-blue-300 dark:text-stone-950 dark:hover:bg-blue-200;
   }
 }
+
+@keyframes shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
