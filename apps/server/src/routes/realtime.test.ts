@@ -4,9 +4,9 @@ import type { AddressInfo } from "node:net";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createApp } from "../app";
 import { parseConfig } from "../config";
-import { MockRealtimeSecrets, MockUsage } from "../mock/signspeak";
+import { MockUsage } from "../mock/signspeak";
 import { SignSpeakError } from "../signspeak/client";
-import type { SignSpeakServices } from "../signspeak";
+import { createMockServices, type SignSpeakServices } from "../signspeak";
 import { JsonStore } from "../store/jsonStore";
 import { tempDir } from "../store/testing";
 
@@ -14,7 +14,7 @@ async function startApp(signSpeak: Partial<SignSpeakServices> = {}, env: Record<
   vi.spyOn(console, "log").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const config = parseConfig({ PRESENTER_PASSCODE: "stage", ADMIN_PASSCODE: "admin", ...env });
-  const services = { mock: true, secrets: new MockRealtimeSecrets(), usage: new MockUsage(), ...signSpeak };
+  const services = createMockServices(signSpeak);
   const app = createApp({ config, store: new JsonStore(await tempDir()), signSpeak: services });
   const server = createServer(app).listen(0, "127.0.0.1");
   await once(server, "listening");

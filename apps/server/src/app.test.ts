@@ -6,7 +6,7 @@ import path from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createApp } from "./app";
 import { parseConfig } from "./config";
-import { MockRealtimeSecrets, MockUsage } from "./mock/signspeak";
+import { createMockServices } from "./signspeak";
 import { JsonStore } from "./store/jsonStore";
 import { samplePresentation, tempDir } from "./store/testing";
 
@@ -20,7 +20,7 @@ async function startApp(withWeb = false) {
     await writeFile(path.join(webDir, "index.html"), "<p>web app</p>");
   }
   const config = parseConfig({ PRESENTER_PASSCODE: "stage 100% ✋", ADMIN_PASSCODE: "admin" });
-  const server = createServer(createApp({ config, store, webDir, signSpeak: { mock: true, secrets: new MockRealtimeSecrets(), usage: new MockUsage() } })).listen(0, "127.0.0.1");
+  const server = createServer(createApp({ config, store, webDir, signSpeak: createMockServices() })).listen(0, "127.0.0.1");
   await once(server, "listening");
   onTestFinished(() => {
     server.close();

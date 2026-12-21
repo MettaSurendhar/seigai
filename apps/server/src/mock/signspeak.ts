@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
-import type { RealtimeMode } from "@signstage/shared";
+import type { RealtimeMode, VoiceSettings } from "@signstage/shared";
+import { logger } from "../logger";
+import type { Correction, FeedbackSender } from "../signspeak/feedback";
 import type { MintedSecret, RealtimeSecrets } from "../signspeak/realtimeSecrets";
+import type { SpeechSynth } from "../signspeak/tts";
 import type { Usage, UsageReader } from "../signspeak/usage";
+import { silentMp3, speakingSeconds } from "./silentMp3";
 
 /** Fake secrets: the web app replays a fixture instead of calling Sign-Speak. */
 export class MockRealtimeSecrets implements RealtimeSecrets {
@@ -23,5 +27,21 @@ export class MockUsage implements UsageReader {
 
   async read(): Promise<Usage> {
     return this.usage;
+  }
+}
+
+/** Silence as long as the line would take to say. */
+export class MockTts implements SpeechSynth {
+  async synthesize(text: string, _voice: VoiceSettings): Promise<{ mp3: Buffer }> {
+    return { mp3: silentMp3(speakingSeconds(text)) };
+  }
+}
+
+export class MockFeedback implements FeedbackSender {
+  readonly sent: Correction[] = [];
+
+  send(correction: Correction): void {
+    this.sent.push(correction);
+    logger.info("Mock: correction would be sent to Sign-Speak");
   }
 }

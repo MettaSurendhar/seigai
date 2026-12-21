@@ -6,9 +6,11 @@ import { sendError } from "./http";
 import { logger } from "./logger";
 import { requirePasscode } from "./middleware/passcode";
 import { healthRoutes } from "./routes/health";
+import { dictionaryRoutes } from "./routes/dictionary";
 import { presentationRoutes } from "./routes/presentations";
 import { realtimeRoutes } from "./routes/realtime";
 import { usageRoutes } from "./routes/usage";
+import { voiceRoutes } from "./routes/voice";
 import type { SignSpeakServices } from "./signspeak";
 import type { PresentationStore } from "./store/jsonStore";
 
@@ -23,6 +25,9 @@ type AppOptions = {
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) return next(error);
   const status = Number((error as { status?: unknown }).status);
+  if (status === 413) {
+    return sendError(res, 413, "payload_too_large", "That is too large to save. Try a smaller PDF.");
+  }
   if (status >= 400 && status < 500) {
     return sendError(res, status, "bad_request", "The request could not be read.");
   }
@@ -35,11 +40,14 @@ export function createApp({ config, store, signSpeak, webDir }: AppOptions): Exp
   app.disable("x-powered-by");
   // Render and Railway put one proxy in front; this makes req.ip the real client.
   if (config.NODE_ENV === "production") app.set("trust proxy", 1);
+  // Slide images are large; everything else stays small.
+  app.use("/api/presentations/:id/slides", express.json({ limit: "40mb" }));
   app.use(express.json());
 
   const presenter = requirePasscode(config);
   app.use("/api/health", healthRoutes(signSpeak.mock));
-  app.use("/api/presentations", presenter, presentationRoutes(store));
+  app.use("/api/presentations", presenter, presentationRoutes(store), dictionaryRoutes(store, signSpeak));
+  app.use("/api/voice", presenter, voiceRoutes(signSpeak));
   app.use("/api/realtime", presenter, realtimeRoutes({ config, signSpeak }));
   app.use("/api/usage", presenter, usageRoutes(signSpeak));
   app.use("/api", (_req, res) => sendError(res, 404, "not_found", "No such API route."));

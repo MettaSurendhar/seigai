@@ -17,6 +17,8 @@ type RequestOptions = {
   method?: string;
   body?: unknown;
   headers?: Record<string, string>;
+  /** Return the body as bytes (audio) instead of JSON. */
+  binary?: boolean;
 };
 
 type ErrorBody = {
@@ -31,7 +33,7 @@ export function createSignSpeakClient(
   config: Pick<Config, "SIGN_SPEAK_BASE_URL" | "SIGN_SPEAK_API_KEY">,
   fetchImpl: typeof fetch = fetch,
 ): SignSpeakRequest {
-  return async (path, { method = "GET", body, headers } = {}) => {
+  return async (path, { method = "GET", body, headers, binary = false } = {}) => {
     let res: Response;
     try {
       res = await fetchImpl(`${config.SIGN_SPEAK_BASE_URL}${path}`, {
@@ -47,6 +49,7 @@ export function createSignSpeakClient(
     } catch {
       throw new SignSpeakError(0, "network_error", "Could not reach Sign-Speak.");
     }
+    if (res.ok && binary) return Buffer.from(await res.arrayBuffer());
     const json: unknown = await res.json().catch(() => undefined);
     if (res.ok) return json;
     const parsed = (json ?? {}) as ErrorBody;

@@ -9,5 +9,6 @@ await build({
   target: "node20",
   format: "esm",
   sourcemap: true,
-  external: ["express", "socket.io", "zod", "dotenv"],
+  // npm packages load from node_modules; the word list JSON is bundled in.
+  external: ["express", "socket.io", "zod", "dotenv", "diff"],
 });

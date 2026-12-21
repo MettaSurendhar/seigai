@@ -15,9 +15,14 @@ export type VoiceSettings = z.infer<typeof voiceSettingsSchema>;
 
 export const slideSchema = z.object({
   index: z.number().int().min(0),
-  imageDataUrl: z.string().optional(),
-  text: z.string(),
-  notes: z.string().optional(),
+  /** Rendered page. Only image data URLs, so it can never point somewhere else. */
+  imageDataUrl: z
+    .string()
+    .max(3_000_000)
+    .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/)
+    .optional(),
+  text: z.string().max(20_000),
+  notes: z.string().max(20_000).optional(),
 });
 export type Slide = z.infer<typeof slideSchema>;
 

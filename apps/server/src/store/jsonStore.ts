@@ -9,6 +9,12 @@ export interface PresentationStore {
   list(): Promise<Presentation[]>;
   get(id: string): Promise<Presentation | undefined>;
   save(presentation: Presentation): Promise<void>;
+  /** Read, change and write as one step, so concurrent edits are not lost. */
+  update(
+    id: string,
+    change: (current: Presentation) => Presentation,
+  ): Promise<Presentation | undefined>;
+  delete(id: string): Promise<boolean>;
 }
 
 const errorCode = (error: unknown) => (error as NodeJS.ErrnoException | undefined)?.code;
@@ -70,14 +76,52 @@ export class JsonStore implements PresentationStore {
   /** Atomic: readers see the old file or the new one, never a partial one. */
   async save(presentation: Presentation): Promise<void> {
     const valid = presentationSchema.parse(presentation);
-    const previous = this.writes.get(valid.id) ?? Promise.resolve();
-    const write = previous.catch(() => undefined).then(() => this.write(valid));
-    this.writes.set(valid.id, write);
-    try {
-      await write;
-    } finally {
-      if (this.writes.get(valid.id) === write) this.writes.delete(valid.id);
-    }
+    await this.queue(valid.id, () => this.write(valid));
+  }
+
+  async update(
+    id: string,
+    change: (current: Presentation) => Presentation,
+  ): Promise<Presentation | undefined> {
+    return this.queue(id, async () => {
+      const current = await this.get(id);
+      if (!current) return undefined;
+      const next = presentationSchema.parse({
+        ...change(current),
+        id,
+        updatedAt: new Date().toISOString(),
+      });
+      await this.write(next);
+      return next;
+    });
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const file = this.fileFor(id);
+    return this.queue(id, async () => {
+      try {
+        await rm(file);
+        return true;
+      } catch (error) {
+        if (errorCode(error) === "ENOENT") return false;
+        throw error;
+      }
+    });
+  }
+
+  /** Runs tasks for one presentation one after another. */
+  private queue<T>(id: string, task: () => Promise<T>): Promise<T> {
+    const previous = this.writes.get(id) ?? Promise.resolve();
+    const run = previous.then(task, task);
+    const settled = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.writes.set(id, settled);
+    void settled.then(() => {
+      if (this.writes.get(id) === settled) this.writes.delete(id);
+    });
+    return run;
   }
 
   private async write(presentation: Presentation): Promise<void> {
