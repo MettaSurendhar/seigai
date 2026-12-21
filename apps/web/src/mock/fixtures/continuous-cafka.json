@@ -1,0 +1,453 @@
+{
+  "name": "continuous-cafka",
+  "description": "Mode A (continuous + sign activity detection). IRIS hears 'cafka' for 'Kafka', and one segment changes text before it is final.",
+  "synthetic": true,
+  "mode": "A",
+  "events": [
+    {
+      "at": 0,
+      "dir": "in",
+      "event": {
+        "type": "session.created",
+        "client_event_id": null,
+        "session": {
+          "id": "call_mock_a",
+          "object": "realtime.session",
+          "status": "waiting",
+          "created_at": 1797897600,
+          "expires_at": null,
+          "config": {
+            "modalities": [
+              "slr"
+            ]
+          }
+        },
+        "event_id": "evt_mock_1"
+      }
+    },
+    {
+      "at": 250,
+      "dir": "in",
+      "event": {
+        "type": "session.waiting",
+        "client_event_id": null,
+        "queue_position": 1,
+        "event_id": "evt_mock_2"
+      }
+    },
+    {
+      "at": 2200,
+      "dir": "in",
+      "event": {
+        "type": "session.admitted",
+        "client_event_id": null,
+        "session": {
+          "id": "call_mock_a",
+          "object": "realtime.session",
+          "status": "active",
+          "created_at": 1797897600,
+          "expires_at": null,
+          "config": {
+            "modalities": [
+              "slr"
+            ]
+          }
+        },
+        "event_id": "evt_mock_3"
+      }
+    },
+    {
+      "at": 3000,
+      "dir": "in",
+      "event": {
+        "type": "sign_activity_detection.activity",
+        "client_event_id": null,
+        "state": "signing",
+        "event_id": "evt_mock_4"
+      }
+    },
+    {
+      "at": 3050,
+      "dir": "in",
+      "event": {
+        "type": "slr.started",
+        "client_event_id": null,
+        "event_id": "evt_mock_5"
+      }
+    },
+    {
+      "at": 3600,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_6"
+      }
+    },
+    {
+      "at": 4100,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_7"
+      }
+    },
+    {
+      "at": 4600,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone.",
+            "status": "finalizing"
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_8"
+      }
+    },
+    {
+      "at": 5100,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I show",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I show",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_9"
+      }
+    },
+    {
+      "at": 5600,
+      "dir": "in",
+      "event": {
+        "type": "usage.update",
+        "client_event_id": null,
+        "usage": {
+          "input_seconds": 2.6
+        },
+        "event_id": "evt_mock_10"
+      }
+    },
+    {
+      "at": 6200,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I will show how we use cafka",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I will show how we use cafka",
+            "status": "finalizing"
+          }
+        ],
+        "event_id": "evt_mock_11"
+      }
+    },
+    {
+      "at": 7400,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I will show how we use cafka. Our clinic",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I will show how we use cafka.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a3",
+            "start": 5,
+            "end": 7.6,
+            "text": "Our clinic",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_12"
+      }
+    },
+    {
+      "at": 8400,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I will show how we use cafka. Our clinic waited forty minutes.",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I will show how we use cafka.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a3",
+            "start": 5,
+            "end": 7.6,
+            "text": "Our clinic waited forty minutes.",
+            "status": "finalizing"
+          }
+        ],
+        "event_id": "evt_mock_13"
+      }
+    },
+    {
+      "at": 9300,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I will show how we use cafka. Patients waited forty minutes. Now",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I will show how we use cafka.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a3",
+            "start": 5,
+            "end": 7.9,
+            "text": "Patients waited forty minutes.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a4",
+            "start": 7.9,
+            "end": 10.2,
+            "text": "Now",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_14"
+      }
+    },
+    {
+      "at": 9500,
+      "dir": "in",
+      "event": {
+        "type": "usage.update",
+        "client_event_id": null,
+        "usage": {
+          "input_seconds": 6.5
+        },
+        "event_id": "evt_mock_15"
+      }
+    },
+    {
+      "at": 10600,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I will show how we use cafka. Patients waited forty minutes. Now they wait five.",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I will show how we use cafka.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a3",
+            "start": 5,
+            "end": 7.9,
+            "text": "Patients waited forty minutes.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_a4",
+            "start": 7.9,
+            "end": 10.2,
+            "text": "Now they wait five.",
+            "status": "finalizing"
+          }
+        ],
+        "event_id": "evt_mock_16"
+      }
+    },
+    {
+      "at": 11200,
+      "dir": "in",
+      "event": {
+        "type": "sign_activity_detection.activity",
+        "client_event_id": null,
+        "state": "idle",
+        "event_id": "evt_mock_17"
+      }
+    },
+    {
+      "at": 11900,
+      "dir": "in",
+      "event": {
+        "type": "slr.stopped",
+        "client_event_id": null,
+        "event_id": "evt_mock_18"
+      }
+    },
+    {
+      "at": 12100,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.done",
+        "client_event_id": null,
+        "item_id": "item_mock_a1",
+        "model": "iris.5.glance",
+        "text": "Hello everyone. Today I will show how we use cafka. Patients waited forty minutes. Now they wait five.",
+        "segments": [
+          {
+            "id": "seg_mock_a1",
+            "start": 0.4,
+            "end": 2.1,
+            "text": "Hello everyone."
+          },
+          {
+            "id": "seg_mock_a2",
+            "start": 2.1,
+            "end": 5,
+            "text": "Today I will show how we use cafka."
+          },
+          {
+            "id": "seg_mock_a3",
+            "start": 5,
+            "end": 7.9,
+            "text": "Patients waited forty minutes."
+          },
+          {
+            "id": "seg_mock_a4",
+            "start": 7.9,
+            "end": 10.2,
+            "text": "Now they wait five."
+          }
+        ],
+        "confidence": 0.58,
+        "event_id": "evt_mock_19"
+      }
+    },
+    {
+      "at": 12300,
+      "dir": "in",
+      "event": {
+        "type": "usage.update",
+        "client_event_id": null,
+        "usage": {
+          "input_seconds": 9.1
+        },
+        "event_id": "evt_mock_20"
+      }
+    }
+  ]
+}

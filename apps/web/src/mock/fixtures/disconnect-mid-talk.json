@@ -1,0 +1,145 @@
+{
+  "name": "disconnect-mid-talk",
+  "description": "Mode A. The recognition worker fails after one final segment, so the session ends with worker_error.",
+  "synthetic": true,
+  "mode": "A",
+  "events": [
+    {
+      "at": 0,
+      "dir": "in",
+      "event": {
+        "type": "session.created",
+        "client_event_id": null,
+        "session": {
+          "id": "call_mock_d",
+          "object": "realtime.session",
+          "status": "waiting",
+          "created_at": 1797897600,
+          "expires_at": null,
+          "config": {
+            "modalities": [
+              "slr"
+            ]
+          }
+        },
+        "event_id": "evt_mock_1"
+      }
+    },
+    {
+      "at": 250,
+      "dir": "in",
+      "event": {
+        "type": "session.waiting",
+        "client_event_id": null,
+        "queue_position": 1,
+        "event_id": "evt_mock_2"
+      }
+    },
+    {
+      "at": 2200,
+      "dir": "in",
+      "event": {
+        "type": "session.admitted",
+        "client_event_id": null,
+        "session": {
+          "id": "call_mock_d",
+          "object": "realtime.session",
+          "status": "active",
+          "created_at": 1797897600,
+          "expires_at": null,
+          "config": {
+            "modalities": [
+              "slr"
+            ]
+          }
+        },
+        "event_id": "evt_mock_3"
+      }
+    },
+    {
+      "at": 2900,
+      "dir": "in",
+      "event": {
+        "type": "sign_activity_detection.activity",
+        "client_event_id": null,
+        "state": "signing",
+        "event_id": "evt_mock_4"
+      }
+    },
+    {
+      "at": 3600,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_d1",
+        "model": "iris.5.glance",
+        "text": "We stream every check-in",
+        "segments": [
+          {
+            "id": "seg_mock_d1",
+            "start": 0.5,
+            "end": 2.6,
+            "text": "We stream every check-in",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_5"
+      }
+    },
+    {
+      "at": 4700,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_d1",
+        "model": "iris.5.glance",
+        "text": "We stream every check-in event. Grafana shows",
+        "segments": [
+          {
+            "id": "seg_mock_d1",
+            "start": 0.5,
+            "end": 2.6,
+            "text": "We stream every check-in event.",
+            "status": "final"
+          },
+          {
+            "id": "seg_mock_d2",
+            "start": 2.6,
+            "end": 4.8,
+            "text": "Grafana shows",
+            "status": "tentative"
+          }
+        ],
+        "event_id": "evt_mock_6"
+      }
+    },
+    {
+      "at": 5600,
+      "dir": "in",
+      "event": {
+        "type": "error",
+        "client_event_id": null,
+        "fatal": true,
+        "error": {
+          "type": "api_error",
+          "code": "internal_error",
+          "message": "The recognition worker stopped.",
+          "param": null
+        },
+        "event_id": "evt_mock_7"
+      }
+    },
+    {
+      "at": 5650,
+      "dir": "in",
+      "event": {
+        "type": "session.ended",
+        "client_event_id": null,
+        "reason": "worker_error",
+        "event_id": "evt_mock_8"
+      }
+    }
+  ]
+}

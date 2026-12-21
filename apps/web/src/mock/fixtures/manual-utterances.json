@@ -1,0 +1,294 @@
+{
+  "name": "manual-utterances",
+  "description": "Mode C (manual). Each Start/Stop gives one finished utterance; the replay waits for your Start and Stop.",
+  "synthetic": true,
+  "mode": "C",
+  "events": [
+    {
+      "at": 0,
+      "dir": "in",
+      "event": {
+        "type": "session.created",
+        "client_event_id": null,
+        "session": {
+          "id": "call_mock_c",
+          "object": "realtime.session",
+          "status": "waiting",
+          "created_at": 1797897600,
+          "expires_at": null,
+          "config": {
+            "modalities": [
+              "slr"
+            ]
+          }
+        },
+        "event_id": "evt_mock_1"
+      }
+    },
+    {
+      "at": 250,
+      "dir": "in",
+      "event": {
+        "type": "session.waiting",
+        "client_event_id": null,
+        "queue_position": 1,
+        "event_id": "evt_mock_2"
+      }
+    },
+    {
+      "at": 2200,
+      "dir": "in",
+      "event": {
+        "type": "session.admitted",
+        "client_event_id": null,
+        "session": {
+          "id": "call_mock_c",
+          "object": "realtime.session",
+          "status": "active",
+          "created_at": 1797897600,
+          "expires_at": null,
+          "config": {
+            "modalities": [
+              "slr"
+            ]
+          }
+        },
+        "event_id": "evt_mock_3"
+      }
+    },
+    {
+      "at": 3000,
+      "dir": "out",
+      "event": {
+        "type": "slr.start",
+        "event_id": "client"
+      }
+    },
+    {
+      "at": 3150,
+      "dir": "in",
+      "event": {
+        "type": "slr.started",
+        "client_event_id": "client",
+        "event_id": "evt_mock_4"
+      }
+    },
+    {
+      "at": 3750,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_c1",
+        "model": "iris.5.glance",
+        "text": "Our",
+        "segments": [
+          {
+            "id": "item_mock_c1_s",
+            "start": 0.3,
+            "end": 2,
+            "text": "Our"
+          }
+        ],
+        "event_id": "evt_mock_5"
+      }
+    },
+    {
+      "at": 4350,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_c1",
+        "model": "iris.5.glance",
+        "text": "Our wait time",
+        "segments": [
+          {
+            "id": "item_mock_c1_s",
+            "start": 0.3,
+            "end": 2,
+            "text": "Our wait time"
+          }
+        ],
+        "event_id": "evt_mock_6"
+      }
+    },
+    {
+      "at": 4950,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_c1",
+        "model": "iris.5.glance",
+        "text": "Our wait time fell from forty",
+        "segments": [
+          {
+            "id": "item_mock_c1_s",
+            "start": 0.3,
+            "end": 2,
+            "text": "Our wait time fell from forty"
+          }
+        ],
+        "event_id": "evt_mock_7"
+      }
+    },
+    {
+      "at": 5450,
+      "dir": "out",
+      "event": {
+        "type": "slr.stop",
+        "event_id": "client"
+      }
+    },
+    {
+      "at": 5600,
+      "dir": "in",
+      "event": {
+        "type": "slr.stopped",
+        "client_event_id": "client",
+        "event_id": "evt_mock_8"
+      }
+    },
+    {
+      "at": 7300,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.done",
+        "client_event_id": null,
+        "item_id": "item_mock_c1",
+        "model": "iris.5.glance",
+        "text": "Our wait time fell from forty minutes to five.",
+        "segments": [
+          {
+            "id": "item_mock_c1_s",
+            "start": 0.3,
+            "end": 3.2,
+            "text": "Our wait time fell from forty minutes to five."
+          }
+        ],
+        "confidence": 0.71,
+        "event_id": "evt_mock_9"
+      }
+    },
+    {
+      "at": 7500,
+      "dir": "in",
+      "event": {
+        "type": "usage.update",
+        "client_event_id": null,
+        "usage": {
+          "input_seconds": 3.4
+        },
+        "event_id": "evt_mock_10"
+      }
+    },
+    {
+      "at": 8300,
+      "dir": "out",
+      "event": {
+        "type": "slr.start",
+        "event_id": "client"
+      }
+    },
+    {
+      "at": 8450,
+      "dir": "in",
+      "event": {
+        "type": "slr.started",
+        "client_event_id": "client",
+        "event_id": "evt_mock_11"
+      }
+    },
+    {
+      "at": 9050,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_c2",
+        "model": "iris.5.glance",
+        "text": "What",
+        "segments": [
+          {
+            "id": "item_mock_c2_s",
+            "start": 0.3,
+            "end": 2,
+            "text": "What"
+          }
+        ],
+        "event_id": "evt_mock_12"
+      }
+    },
+    {
+      "at": 9650,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.delta",
+        "client_event_id": null,
+        "item_id": "item_mock_c2",
+        "model": "iris.5.glance",
+        "text": "What questions",
+        "segments": [
+          {
+            "id": "item_mock_c2_s",
+            "start": 0.3,
+            "end": 2,
+            "text": "What questions"
+          }
+        ],
+        "event_id": "evt_mock_13"
+      }
+    },
+    {
+      "at": 10150,
+      "dir": "out",
+      "event": {
+        "type": "slr.stop",
+        "event_id": "client"
+      }
+    },
+    {
+      "at": 10300,
+      "dir": "in",
+      "event": {
+        "type": "slr.stopped",
+        "client_event_id": "client",
+        "event_id": "evt_mock_14"
+      }
+    },
+    {
+      "at": 12000,
+      "dir": "in",
+      "event": {
+        "type": "slr.transcript.done",
+        "client_event_id": null,
+        "item_id": "item_mock_c2",
+        "model": "iris.5.glance",
+        "text": "What questions do you have?",
+        "segments": [
+          {
+            "id": "item_mock_c2_s",
+            "start": 0.3,
+            "end": 3.2,
+            "text": "What questions do you have?"
+          }
+        ],
+        "confidence": 0.66,
+        "event_id": "evt_mock_15"
+      }
+    },
+    {
+      "at": 12200,
+      "dir": "in",
+      "event": {
+        "type": "usage.update",
+        "client_event_id": null,
+        "usage": {
+          "input_seconds": 5.9
+        },
+        "event_id": "evt_mock_16"
+      }
+    }
+  ]
+}
