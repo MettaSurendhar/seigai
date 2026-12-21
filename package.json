@@ -1,0 +1,26 @@
+{
+  "name": "signstage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,green \"npm run dev -w @signstage/server\" \"npm run dev -w @signstage/web\"",
+    "build": "npm run build -w @signstage/shared && npm run build -w @signstage/web && npm run build -w @signstage/server",
+    "start": "npm run start -w @signstage/server",
+    "test": "npm run test --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^20.19.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.1.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.0"
+  }
+}
