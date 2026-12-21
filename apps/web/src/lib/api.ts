@@ -27,12 +27,20 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = { method?: "GET" | "POST"; body?: unknown; passcode?: string | null };
+type RequestOptions = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  /** Defaults to the passcode saved for this tab. */
+  passcode?: string | null;
+  /** Return the response as a Blob (audio). */
+  blob?: boolean;
+};
 
-async function request(url: string, options: RequestOptions = {}): Promise<unknown> {
+export async function request(url: string, options: RequestOptions = {}): Promise<unknown> {
   const headers: Record<string, string> = {};
   // Encoded because HTTP headers cannot carry every character.
-  if (options.passcode) headers["x-presenter-passcode"] = encodeURIComponent(options.passcode);
+  const code = options.passcode === undefined ? passcode.get() : options.passcode;
+  if (code) headers["x-presenter-passcode"] = encodeURIComponent(code);
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
   try {
@@ -44,6 +52,8 @@ async function request(url: string, options: RequestOptions = {}): Promise<unkno
   } catch {
     throw new ApiError("network", "Can't reach the SignStage server. Check that it is running.");
   }
+  if (res.ok && options.blob) return res.blob();
+  if (res.status === 204) return undefined;
   const body: unknown = await res.json().catch(() => undefined);
   if (res.ok) return body;
   const error = (body as { error?: { code?: string; message?: string } } | undefined)?.error;
@@ -54,7 +64,7 @@ async function request(url: string, options: RequestOptions = {}): Promise<unkno
 }
 
 export async function getHealth(): Promise<Health> {
-  return healthSchema.parse(await request("/api/health"));
+  return healthSchema.parse(await request("/api/health", { passcode: null }));
 }
 
 export async function listPresentations(

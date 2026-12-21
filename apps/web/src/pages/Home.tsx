@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { PresentationSummary } from "@signstage/shared";
+import { NewPresentation } from "../components/NewPresentation";
 import type { GateContext } from "../components/PasscodeGate";
 import { PresentationCard } from "../components/PresentationCard";
 import { ApiError, listPresentations } from "../lib/api";
@@ -38,6 +39,7 @@ export function Home() {
   return (
     <>
       <h1 className="mb-6 text-3xl font-bold">Your presentations</h1>
+      <NewPresentation />
       {error ? (
         <div role="alert" className="space-y-4">
           <p className="font-semibold text-red-800 dark:text-red-300">{error}</p>
@@ -48,7 +50,7 @@ export function Home() {
       ) : !presentations ? (
         <p role="status">Loading presentations…</p>
       ) : presentations.length === 0 ? (
-        <p>No presentations yet. Restart the server to bring back the demo talk.</p>
+        <p>No presentations yet. Create one above.</p>
       ) : (
         <ul className="space-y-4">
           {presentations.map((p) => (

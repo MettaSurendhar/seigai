@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { RealtimeMode, VoiceSettings } from "@signstage/shared";
+import type { RealtimeMode } from "@signstage/shared";
 import { logger } from "../logger";
 import type { Correction, FeedbackSender } from "../signspeak/feedback";
 import type { MintedSecret, RealtimeSecrets } from "../signspeak/realtimeSecrets";
@@ -32,7 +32,7 @@ export class MockUsage implements UsageReader {
 
 /** Silence as long as the line would take to say. */
 export class MockTts implements SpeechSynth {
-  async synthesize(text: string, _voice: VoiceSettings): Promise<{ mp3: Buffer }> {
+  async synthesize(text: string): Promise<{ mp3: Buffer }> {
     return { mp3: silentMp3(speakingSeconds(text)) };
   }
 }
