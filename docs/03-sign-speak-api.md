@@ -216,11 +216,43 @@ Content-Type: application/json
 
 ## Open questions (resolve in milestone 1, write answers here)
 
-1. Exact JSON nesting for `slr.interim.*`, `slr.continuous`, `slr.sign_activity_detection`,
-   `expires_after_seconds` in the client-secret request.
-2. How to send two beta values in `Sign-Speak-Beta` (comma-separated? repeated header?).
-3. Does an ASR-only session need a video m-line?
-4. Does ASR output include punctuation/casing?
-5. `/feedback` request body fields.
-6. Is WebM accepted by `/sign/translations` and `/files`?
-7. How many input seconds the hackathon account has (check `GET /v1/usage`).
+Checked against the live docs on Dec 22, 2026 (guides/realtime.md, guides/errors.md,
+guides/versioning.md, the per-endpoint API reference, and asyncapi.json). "Docs" means the docs
+say so; "Real test" means only a real session can confirm it.
+
+1. **Client-secret nesting.** Docs: `expires_after_seconds` is top level (10–600, default 60).
+   Everything else is under `session`: `modalities`, `slr.model`, `slr.fps`,
+   `slr.interim.{model, rate_hz}`, `slr.eagerness` (continuous only), `slr.continuous`,
+   `slr.sign_activity_detection.{enabled, autotrigger}`, `asr.{model, hint}`, `metadata`.
+   Response 201: `{ id, object, client_secret: { value, expires_at }, session, ice_servers }`.
+   Implemented in `apps/server/src/signspeak/realtimeSecrets.ts`. **Real test:** confirm the
+   account accepts it.
+2. **Two beta values.** Docs: one header, comma-separated:
+   `Sign-Speak-Beta: slr-continuous, sign-activity-detection`. A beta field without the header
+   gives `403 beta_required`; an unknown beta name gives `400 unknown_beta`. Our server falls back
+   A → B → C on those codes (and on `invalid_parameter` naming a preview field), and the dev page
+   shows each refusal. **Real test:** which modes the account accepts.
+3. **ASR-only video m-line.** Not documented. The docs say audio is read from the first media
+   section and video from the second. **Real test in M5.**
+4. **ASR punctuation/casing.** Not documented. **Real test in M5.**
+5. **`/feedback` body.** Docs: `{ "segment_id": "seg_…", "rating": "good" | "bad",
+   "correction"?: string, "comment"?: string (≤ 2,000) }` → 201. ASR segment ids are rejected.
+6. **WebM for `/sign/translations` and `/files`.** Not documented. Media type is detected from the
+   bytes; unsupported media gives `422 unsupported_media`. Only relevant if we upload rehearsal
+   videos (optional).
+7. **Hackathon quota.** `GET /v1/usage?start_time=<unix>` returns
+   `quota.input_seconds.{ limit_seconds, used_seconds }` (rolling 30 days). Shown on
+   `/dev/realtime` and used by the quota guard. **Real test:** read the real numbers.
+8. **(New) Is the `Location` header readable from the browser (CORS expose)?** Not documented.
+   The WebRTC client falls back to `<callsUrl>/<session.id>` from `session.created` so it can
+   always hang up. **Real test:** check that hang-up uses the Location URL and the session ends.
+9. **(New) Is `addTransceiver("audio", { direction: "sendonly" })` accepted for the empty audio
+   section?** Not documented. **Real test.**
+
+Other facts from the docs, used in M1:
+- Error body: `{ "error": { "type", "code", "message", "param" }, "request_id" }`; header
+  `request-id`. Server event `error` has `{ error: { type, code, message, param }, fatal }`.
+- Client events need `event_id`. `slr.start` before `session.admitted` gives an error.
+- `DELETE <callUrl>` → 200 `{ id, object, deleted: true }`; it also leaves the waiting room.
+  After the call ends, the client secret gets 401 and the secret key 404.
+- `slr.transcript.delta.text` is the full text so far (replace, do not append).
