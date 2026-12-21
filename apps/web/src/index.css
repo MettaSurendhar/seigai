@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-lg text-stone-900 dark:bg-stone-950 dark:text-stone-100;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-blue-700 dark:outline-blue-300;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-blue-800 px-5 font-semibold text-blue-900 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-blue-300 dark:text-blue-200 dark:hover:bg-blue-950;
+  }
+
+  .btn-primary {
+    @apply bg-blue-800 text-white hover:bg-blue-900 dark:bg-blue-300 dark:text-stone-950 dark:hover:bg-blue-200;
+  }
+}

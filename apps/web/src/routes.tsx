@@ -1,0 +1,26 @@
+import { createBrowserRouter } from "react-router-dom";
+import { Layout } from "./components/Layout";
+import { PasscodeGate } from "./components/PasscodeGate";
+import { ComingSoon } from "./pages/ComingSoon";
+import { DevRealtime } from "./pages/DevRealtime";
+import { Home } from "./pages/Home";
+import { NotFound } from "./pages/NotFound";
+
+export const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      {
+        element: <PasscodeGate />,
+        children: [
+          { path: "/", element: <Home /> },
+          { path: "/p/:id/rehearse", element: <ComingSoon title="Rehearse" /> },
+          { path: "/p/:id/live", element: <ComingSoon title="Go live" /> },
+          { path: "/dev/realtime", element: <DevRealtime /> },
+        ],
+      },
+      { path: "/r/:roomCode", element: <ComingSoon title="Audience" /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
