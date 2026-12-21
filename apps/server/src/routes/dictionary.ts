@@ -9,7 +9,7 @@ import {
   type LearnResponse,
 } from "@signstage/shared";
 import { sendError } from "../http";
-import { fixText } from "../pipeline/contextFixer";
+import { fixLine, type LlmOptions } from "../pipeline/fixLine";
 import { learnFromCorrection } from "../pipeline/dictionary";
 import type { SignSpeakServices } from "../signspeak";
 import type { PresentationStore } from "../store/jsonStore";
@@ -17,7 +17,7 @@ import { normalizePhrase } from "../text/words";
 import { notFound, parseBody, presentationId } from "./params";
 
 /** Dictionary rules, learning from corrections, and the fix preview. */
-export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakServices): Router {
+export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakServices, llm?: LlmOptions): Router {
   const router = Router({ mergeParams: true });
 
   router.post("/:id/dictionary", async (req, res) => {
@@ -98,7 +98,7 @@ export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakS
     if (!id || !body) return;
     const presentation = await store.get(id);
     if (!presentation) return notFound(res);
-    res.json(fixText(body.rawText, { ...presentation, slideIndex: body.slideIndex }));
+    res.json(await fixLine(body.rawText, presentation, body.slideIndex, llm));
   });
 
   return router;

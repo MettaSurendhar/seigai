@@ -2,7 +2,7 @@ import { presenterToServer, type PresenterJoinAck } from "@signstage/shared";
 import { mp3DurationMs } from "../audio/mp3Duration";
 import { logger } from "../logger";
 import { passcodeRole } from "../middleware/passcode";
-import { fixText } from "../pipeline/contextFixer";
+import { fixLine } from "../pipeline/fixLine";
 import type { VoiceQueueDeps } from "../pipeline/voiceQueue";
 import type { Room } from "../rooms/room";
 import {
@@ -94,7 +94,9 @@ export function registerPresenter(ctx: SocketContext, socket: SignStageSocket): 
       const fresh = await store.get(room.presentation.id);
       if (fresh) room.refresh(fresh);
     }
-    const fixed = fixText(rawText, { ...room.presentation, slideIndex });
+    const previous = room.captions.slice(-2).map((c) => c.text);
+    const fixed = await fixLine(rawText, room.presentation, slideIndex, ctx.llm, previous);
+    if (room.queue.has(id)) return; // the same line arrived twice while the AI step ran
     room.queue.add({ id, rawText, text: fixed.text, changes: fixed.changes, slideIndex, confidence, createdAt: Date.now() });
   });
 

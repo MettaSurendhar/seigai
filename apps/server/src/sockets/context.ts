@@ -3,6 +3,7 @@ import type { ClientToServerEvents, ServerToClientEvents } from "@signstage/shar
 import type { z } from "zod";
 import type { AudioStore } from "../audio/audioStore";
 import type { Config } from "../config";
+import type { LlmOptions } from "../pipeline/fixLine";
 import type { Room } from "../rooms/room";
 import type { RoomHub } from "../rooms/roomHub";
 import type { SignSpeakServices } from "../signspeak";
@@ -19,6 +20,8 @@ export type SocketContext = {
   config: Config;
   signSpeak: SignSpeakServices;
   audio: AudioStore;
+  /** Stage 3 of the context fixer, when CONTEXT_LLM_ENABLED. */
+  llm?: LlmOptions;
 };
 
 export const presenterChannel = (code: string) => `p:${code}`;

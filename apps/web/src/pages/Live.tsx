@@ -8,6 +8,7 @@ import { ShortcutsDialog } from "../components/live/ShortcutsDialog";
 import { TopBar } from "../components/live/TopBar";
 import { TypeLine } from "../components/live/TypeLine";
 import { useLiveRoom } from "../lib/live/useLiveRoom";
+import { download, transcriptText, transcriptVtt } from "../lib/live/transcript";
 import { useRecognition } from "../lib/live/useRecognition";
 import { usePresentation } from "../lib/usePresentation";
 import { useTitle } from "../lib/useTitle";
@@ -77,6 +78,17 @@ export function Live() {
   if (!presentation) return <p role="status">Loading…</p>;
 
   const ended = room.state?.status === "ended";
+  const slug = presentation.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase();
+  const exportButtons = (
+    <div className="flex flex-wrap gap-3">
+      <button type="button" className="btn" onClick={() => download(`${slug}-transcript.txt`, transcriptText(presentation.title, room.lines, room.questions), "text/plain")}>
+        Download transcript (.txt)
+      </button>
+      <button type="button" className="btn" onClick={() => download(`${slug}-captions.vtt`, transcriptVtt(room.lines), "text/vtt")}>
+        Download captions (.vtt)
+      </button>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -114,6 +126,7 @@ export function Live() {
       {ended ? (
         <div className="space-y-3 rounded-xl border-2 p-6">
           <p className="text-2xl font-bold">Session ended.</p>
+          {exportButtons}
           <Link to="/" className="btn">Back to home</Link>
         </div>
       ) : (
@@ -135,6 +148,7 @@ export function Live() {
         </div>
       )}
       <LiveStrip lines={room.lines} preview={recognition.preview} hold={hold} sendDelayMs={room.sendDelayMs} onDrop={room.drop} />
+      {!ended && room.lines.length > 0 && exportButtons}
       {room.roomCode && <RoomDialog ref={roomDialog} roomCode={room.roomCode} />}
       <ShortcutsDialog ref={shortcuts} />
     </div>

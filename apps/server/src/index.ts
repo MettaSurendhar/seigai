@@ -1,11 +1,13 @@
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import Anthropic from "@anthropic-ai/sdk";
 import dotenv from "dotenv";
 import { createApp } from "./app";
 import { createSignSpeakServices } from "./signspeak";
 import { parseConfig } from "./config";
 import { logger } from "./logger";
+import { ClaudeLlmFixer } from "./pipeline/llmFixer";
 import { AudioStore } from "./audio/audioStore";
 import { RoomHub } from "./rooms/roomHub";
 import { attachSockets } from "./sockets";
@@ -27,9 +29,16 @@ async function main(): Promise<void> {
   const webDir = path.join(repoRoot, "apps/web/dist");
   const hub = new RoomHub();
   const audio = new AudioStore();
-  const app = createApp({ config, store, signSpeak, webDir, hub, audio });
+  const llm = config.CONTEXT_LLM_ENABLED
+    ? {
+        fixer: new ClaudeLlmFixer(new Anthropic({ apiKey: config.ANTHROPIC_API_KEY }), config.CONTEXT_LLM_MODEL, config.CONTEXT_LLM_TIMEOUT_MS),
+        timeoutMs: config.CONTEXT_LLM_TIMEOUT_MS,
+      }
+    : undefined;
+  if (llm) logger.info(`AI context fixer on (${config.CONTEXT_LLM_MODEL})`);
+  const app = createApp({ config, store, signSpeak, webDir, hub, audio, llm });
   const server = createServer(app);
-  attachSockets(server, { hub, store, config, signSpeak, audio });
+  attachSockets(server, { hub, store, config, signSpeak, audio, llm });
   setInterval(() => hub.sweep(), 60_000).unref();
 
   server.on("error", (error: NodeJS.ErrnoException) => {
