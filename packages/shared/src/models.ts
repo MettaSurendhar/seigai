@@ -84,6 +84,8 @@ export const lineSchema = z.object({
   confidence: z.number().optional(),
   status: lineStatusSchema,
   createdAt: z.number(),
+  /** Milliseconds from line:final to voice:play, for the presenter's delay readout. */
+  delayMs: z.number().optional(),
 });
 export type Line = z.infer<typeof lineSchema>;
 

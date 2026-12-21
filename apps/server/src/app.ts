@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import express, { type ErrorRequestHandler, type Express } from "express";
+import { AudioStore } from "./audio/audioStore";
 import type { Config } from "./config";
 import { sendError } from "./http";
 import { logger } from "./logger";
@@ -8,9 +9,11 @@ import { requirePasscode } from "./middleware/passcode";
 import { healthRoutes } from "./routes/health";
 import { dictionaryRoutes } from "./routes/dictionary";
 import { presentationRoutes } from "./routes/presentations";
+import { publicRoomRoutes } from "./routes/rooms";
 import { realtimeRoutes } from "./routes/realtime";
 import { usageRoutes } from "./routes/usage";
 import { voiceRoutes } from "./routes/voice";
+import { RoomHub } from "./rooms/roomHub";
 import type { SignSpeakServices } from "./signspeak";
 import type { PresentationStore } from "./store/jsonStore";
 
@@ -18,6 +21,8 @@ type AppOptions = {
   config: Config;
   store: PresentationStore;
   signSpeak: SignSpeakServices;
+  hub?: RoomHub;
+  audio?: AudioStore;
   /** Built web app. Served when the folder exists. */
   webDir?: string;
 };
@@ -35,7 +40,7 @@ const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   sendError(res, 500, "internal_error", "Something went wrong on the server. Try again.");
 };
 
-export function createApp({ config, store, signSpeak, webDir }: AppOptions): Express {
+export function createApp({ config, store, signSpeak, webDir, hub = new RoomHub(), audio = new AudioStore() }: AppOptions): Express {
   const app = express();
   app.disable("x-powered-by");
   // Render and Railway put one proxy in front; this makes req.ip the real client.
@@ -46,6 +51,7 @@ export function createApp({ config, store, signSpeak, webDir }: AppOptions): Exp
 
   const presenter = requirePasscode(config);
   app.use("/api/health", healthRoutes(signSpeak.mock));
+  app.use("/api", publicRoomRoutes(hub, audio));
   app.use("/api/presentations", presenter, presentationRoutes(store), dictionaryRoutes(store, signSpeak));
   app.use("/api/voice", presenter, voiceRoutes(signSpeak));
   app.use("/api/realtime", presenter, realtimeRoutes({ config, signSpeak }));

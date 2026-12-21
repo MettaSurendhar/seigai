@@ -1,0 +1,122 @@
+import { once } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import { io as connect, type Socket } from "socket.io-client";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import type { AudienceJoinAck, PresenterJoinAck } from "@signstage/shared";
+import { createApp } from "../app";
+import { AudioStore } from "../audio/audioStore";
+import { parseConfig } from "../config";
+import { RoomHub } from "../rooms/roomHub";
+import { createMockServices } from "../signspeak";
+import { JsonStore } from "../store/jsonStore";
+import { samplePresentation, tempDir } from "../store/testing";
+import { attachSockets } from "./index";
+
+async function start() {
+  vi.spyOn(console, "log").mockImplementation(() => undefined);
+  const config = parseConfig({ PRESENTER_PASSCODE: "stage", DEFAULT_SEND_DELAY_MS: "100" });
+  const store = new JsonStore(path.join(await tempDir(), "data"));
+  await store.save(samplePresentation());
+  const hub = new RoomHub();
+  const audio = new AudioStore();
+  const signSpeak = createMockServices();
+  const server = createServer(createApp({ config, store, signSpeak, hub, audio }));
+  const io = attachSockets(server, { hub, store, config, signSpeak, audio });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const clients: Socket[] = [];
+  onTestFinished(async () => {
+    clients.forEach((c) => c.disconnect());
+    await io.close();
+    server.closeAllConnections();
+  });
+  const client = async () => {
+    const socket = connect(base, { transports: ["websocket"], forceNew: true });
+    clients.push(socket);
+    await new Promise((resolve) => socket.once("connect", () => resolve(undefined)));
+    return socket;
+  };
+  /** The next payload of `event` that passes `test`. */
+  const next = <T>(socket: Socket, event: string, test: (payload: T) => boolean = () => true) =>
+    new Promise<T>((resolve) => {
+      const handler = (payload: T) => {
+        if (!test(payload)) return;
+        socket.off(event, handler);
+        resolve(payload);
+      };
+      socket.on(event, handler);
+    });
+  return { base, client, next, hub };
+}
+
+describe("rooms over Socket.IO", () => {
+  it("fixes, voices and captions a presenter line for the audience, and hold stops it", async () => {
+    const { base, client, next } = await start();
+    const presenter = await client();
+    const joined = (await presenter.emitWithAck("presenter:join", { presentationId: "demo-talk", passcode: "stage" })) as PresenterJoinAck;
+    if (!joined.ok) throw new Error(joined.error.message);
+    expect(joined.roomCode).toMatch(/^[A-HJ-NP-Z]{4}$/);
+
+    const listener = await client();
+    const stats = next<{ listeners: number }>(presenter, "room:stats");
+    const audienceJoin = (await listener.emitWithAck("audience:join", { roomCode: joined.roomCode })) as AudienceJoinAck;
+    expect(audienceJoin).toMatchObject({ ok: true, state: { status: "live", presenterOnline: true, title: "Demo talk" } });
+    expect((await stats).listeners).toBe(1);
+
+    const play = next<{ lineId: string; text: string; audioUrl: string }>(listener, "voice:play");
+    const caption = next<{ text: string }>(listener, "caption");
+    presenter.emit("line:final", { id: "seg_1", rawText: "we use cafka for streams", slideIndex: 0 });
+    const played = await play;
+    expect(played).toMatchObject({ lineId: "seg_1", text: "we use Kafka for streams" });
+    expect((await caption).text).toBe("we use Kafka for streams");
+    const mp3 = await fetch(base + played.audioUrl);
+    expect(mp3.headers.get("content-type")).toBe("audio/mpeg");
+
+    const stop = next(listener, "voice:stop");
+    const state = next<{ hold: boolean }>(listener, "room:state");
+    presenter.emit("voice:hold", { hold: true, mode: "queue" });
+    await stop;
+    expect((await state).hold).toBe(true);
+  });
+
+  it("rejects a wrong passcode, unknown rooms and presenter events from listeners", async () => {
+    const { client, next } = await start();
+    const s = await client();
+    expect(await s.emitWithAck("presenter:join", { presentationId: "demo-talk", passcode: "nope" })).toMatchObject({ ok: false, error: { code: "invalid_passcode" } });
+    expect(await s.emitWithAck("audience:join", { roomCode: "ZZZZ" })).toMatchObject({ ok: false, error: { code: "room_not_found" } });
+
+    const presenter = await client();
+    const joined = (await presenter.emitWithAck("presenter:join", { presentationId: "demo-talk", passcode: "stage" })) as Extract<PresenterJoinAck, { ok: true }>;
+    const listener = await client();
+    await listener.emitWithAck("audience:join", { roomCode: joined.roomCode });
+    const lines: unknown[] = [];
+    presenter.on("line:update", (l) => lines.push(l));
+    listener.emit("line:final", { id: "x", rawText: "spoof", slideIndex: 0 });
+    const error = next<{ code: string }>(presenter, "room:error");
+    presenter.emit("line:final", { id: "", rawText: "", slideIndex: -1 });
+    expect((await error).code).toBe("invalid_payload");
+    await new Promise((r) => setTimeout(r, 200));
+    expect(lines).toEqual([]);
+  });
+
+  it("lets the presenter take the room back after a reconnect, and tells listeners when it ends", async () => {
+    const { client, next } = await start();
+    const first = await client();
+    const joined = (await first.emitWithAck("presenter:join", { presentationId: "demo-talk", passcode: "stage" })) as Extract<PresenterJoinAck, { ok: true }>;
+    const listener = await client();
+    await listener.emitWithAck("audience:join", { roomCode: joined.roomCode });
+    const offline = next<{ presenterOnline: boolean }>(listener, "room:state");
+    first.disconnect();
+    expect((await offline).presenterOnline).toBe(false);
+
+    const second = await client();
+    const again = (await second.emitWithAck("presenter:join", { roomCode: joined.roomCode, presentationId: "demo-talk", passcode: "stage" })) as Extract<PresenterJoinAck, { ok: true }>;
+    expect(again.roomCode).toBe(joined.roomCode);
+    const ended = next<{ status: string }>(listener, "room:state", (st) => st.status === "ended");
+    second.emit("session:end", {});
+    expect((await ended).status).toBe("ended");
+  });
+});

@@ -1,0 +1,149 @@
+import { presenterToServer, type PresenterJoinAck } from "@signstage/shared";
+import { mp3DurationMs } from "../audio/mp3Duration";
+import { logger } from "../logger";
+import { passcodeRole } from "../middleware/passcode";
+import { fixText } from "../pipeline/contextFixer";
+import type { VoiceQueueDeps } from "../pipeline/voiceQueue";
+import type { Room } from "../rooms/room";
+import {
+  audienceChannel,
+  broadcastState,
+  emitStats,
+  on,
+  presenterChannel,
+  type SignStageSocket,
+  type SocketContext,
+} from "./context";
+import { grantNextAsker, registerQuestionControls } from "./questions";
+
+const PRESENTATION_MAX_AGE_MS = 5000;
+
+function queueDeps(ctx: SocketContext, code: string): VoiceQueueDeps {
+  const { io, hub, signSpeak, audio } = ctx;
+  const room = () => hub.get(code);
+  return {
+    synthesize: async (text) => {
+      const voice = room()?.presentation.voice;
+      if (!voice) throw new Error("Room closed");
+      const { mp3 } = await signSpeak.tts.synthesize(text, voice);
+      return { mp3, durationMs: mp3DurationMs(mp3) };
+    },
+    onLine: (line) => io.to(presenterChannel(code)).emit("line:update", line),
+    onPlay: (line, mp3) => {
+      const audioUrl = `/api/audio/${audio.put(mp3)}`;
+      io.to(audienceChannel(code)).emit("voice:play", { lineId: line.id, text: line.text, audioUrl, mime: "audio/mpeg" });
+      io.to(audienceChannel(code)).emit("caption", { lineId: line.id, text: line.text });
+      room()?.addCaption(line.id, line.text);
+    },
+    onStop: () => io.to(audienceChannel(code)).emit("voice:stop", {}),
+    onError: (errorCode, message) => io.to(presenterChannel(code)).emit("room:error", { code: errorCode, message }),
+    rate: () => room()?.presentation.voice.rate ?? 1,
+  };
+}
+
+/** Presenter events. Everything after join needs the socket that owns the room. */
+export function registerPresenter(ctx: SocketContext, socket: SignStageSocket): void {
+  const { hub, store, config } = ctx;
+  const ownRoom = (): Room | undefined => {
+    const room = socket.data.roomCode ? hub.get(socket.data.roomCode) : undefined;
+    return room && socket.data.role === "presenter" && room.presenterSocketId === socket.id ? room : undefined;
+  };
+
+  socket.on("presenter:join", async (payload, ack) => {
+    const reply = typeof ack === "function" ? ack : () => undefined;
+    const fail = (code: string, message: string) => reply({ ok: false, error: { code, message } });
+    const parsed = presenterToServer["presenter:join"].safeParse(payload);
+    if (!parsed.success) return fail("invalid_payload", "The join request is not valid.");
+    const { roomCode, presentationId, passcode } = parsed.data;
+    if (!passcodeRole(passcode, config)) return fail("invalid_passcode", "That passcode is not right.");
+    const presentation = await store.get(presentationId);
+    if (!presentation) return fail("not_found", "That presentation does not exist.");
+
+    let room = roomCode ? hub.get(roomCode) : undefined;
+    if (!room || room.status !== "live" || room.presentation.id !== presentationId) {
+      room = hub.create(presentation, (code) => queueDeps(ctx, code), config.DEFAULT_SEND_DELAY_MS);
+      logger.info(`Room ${room.code} opened`);
+    } else {
+      room.refresh(presentation);
+    }
+    if (room.presenterSocketId && room.presenterSocketId !== socket.id) {
+      ctx.io.sockets.sockets.get(room.presenterSocketId)?.disconnect(true);
+    }
+    room.presenterSocketId = socket.id;
+    room.presenterLeftAt = undefined;
+    socket.data = { role: "presenter", roomCode: room.code };
+    await socket.join(presenterChannel(room.code));
+    broadcastState(ctx, room);
+    reply({
+      ok: true,
+      roomCode: room.code,
+      state: room.state,
+      lines: room.queue.lines,
+      questions: room.questions,
+      sendDelayMs: room.queue.sendDelayMs,
+      holdMode: room.holdMode,
+      listeners: room.listeners.size,
+    } satisfies PresenterJoinAck);
+    emitStats(ctx, room);
+  });
+
+  on(socket, "line:final", presenterToServer["line:final"], async ({ id, rawText, slideIndex, confidence }) => {
+    const room = ownRoom();
+    if (!room || room.status !== "live" || room.queue.has(id)) return;
+    if (room.isStale(PRESENTATION_MAX_AGE_MS)) {
+      const fresh = await store.get(room.presentation.id);
+      if (fresh) room.refresh(fresh);
+    }
+    const fixed = fixText(rawText, { ...room.presentation, slideIndex });
+    room.queue.add({ id, rawText, text: fixed.text, changes: fixed.changes, slideIndex, confidence, createdAt: Date.now() });
+  });
+
+  on(socket, "line:drop", presenterToServer["line:drop"], ({ id }) => {
+    ownRoom()?.queue.drop(id);
+  });
+
+  on(socket, "voice:hold", presenterToServer["voice:hold"], ({ hold, mode }) => {
+    const room = ownRoom();
+    if (!room) return;
+    room.queue.setHold(hold, mode);
+    broadcastState(ctx, room);
+  });
+
+  on(socket, "delay:set", presenterToServer["delay:set"], ({ sendDelayMs }) => {
+    const room = ownRoom();
+    if (room) room.queue.sendDelayMs = sendDelayMs;
+  });
+
+  on(socket, "slide:set", presenterToServer["slide:set"], ({ index }) => {
+    const room = ownRoom();
+    if (!room) return;
+    const last = Math.max(0, room.presentation.slides.length - 1);
+    room.slideIndex = Math.min(index, last);
+    const slide = room.presentation.slides[room.slideIndex];
+    ctx.io.to(audienceChannel(room.code)).emit("slide:changed", {
+      index: room.slideIndex,
+      imageUrl: slide?.imageDataUrl ? `/api/rooms/${room.code}/slides/${room.slideIndex}` : undefined,
+    });
+    broadcastState(ctx, room);
+  });
+
+  on(socket, "session:end", presenterToServer["session:end"], () => {
+    const room = ownRoom();
+    if (!room) return;
+    room.end();
+    ctx.io.to(audienceChannel(room.code)).emit("voice:stop", {});
+    broadcastState(ctx, room);
+    logger.info(`Room ${room.code} ended`);
+  });
+
+  registerQuestionControls(ctx, socket, ownRoom);
+
+  socket.on("disconnect", () => {
+    const room = ownRoom();
+    if (!room) return;
+    room.presenterSocketId = undefined;
+    room.presenterLeftAt = Date.now();
+    broadcastState(ctx, room);
+    grantNextAsker(ctx, room);
+  });
+}

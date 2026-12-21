@@ -8,9 +8,13 @@ const slideIndex = z.number().int().min(0);
 /** Four letters, without I and O, which are easy to misread. */
 export const roomCodeSchema = z.string().regex(/^[A-HJ-NP-Z]{4}$/);
 
+export const holdModeSchema = z.enum(["queue", "drop"]);
+export type HoldMode = z.infer<typeof holdModeSchema>;
+
 export const presenterToServer = {
   "presenter:join": z.object({
-    roomCode: roomCodeSchema,
+    /** Omit to open a new room; send the old code to take it back after a reconnect. */
+    roomCode: roomCodeSchema.optional(),
     presentationId: idSchema,
     passcode: z.string().min(1).max(200),
   }),
@@ -21,9 +25,12 @@ export const presenterToServer = {
     confidence: z.number().optional(),
   }),
   "line:drop": z.object({ id: lineId }),
-  "voice:hold": z.object({ hold: z.boolean(), mode: z.enum(["queue", "drop"]) }),
+  "voice:hold": z.object({ hold: z.boolean(), mode: holdModeSchema }),
+  "delay:set": z.object({ sendDelayMs: z.number().int().min(0).max(3000) }),
   "slide:set": z.object({ index: slideIndex }),
   "question:answered": z.object({ id: lineId }),
+  "question:hide": z.object({ id: lineId }),
+  "questions:pause": z.object({ paused: z.boolean() }),
   "hand:grant": z.object({ socketId: z.string().min(1) }),
   "hand:revoke": z.object({ socketId: z.string().min(1) }),
   "session:end": empty,
@@ -45,6 +52,22 @@ export const audienceToServer = {
   }),
 } as const;
 
+export const roomStateSchema = z.object({
+  status: z.enum(["live", "ended"]),
+  /** True while the presenter's socket is connected. */
+  presenterOnline: z.boolean(),
+  hold: z.boolean(),
+  title: z.string(),
+  slideIndex,
+  slideCount: z.number().int().min(0),
+  /** Speech speed the presenter chose (playbackRate). */
+  rate: z.number(),
+  questionsPaused: z.boolean(),
+});
+export type RoomState = z.infer<typeof roomStateSchema>;
+
+const errorPayload = z.object({ code: z.string(), message: z.string() });
+
 export const serverToPresenter = {
   "line:update": lineSchema,
   "question:update": questionSchema,
@@ -52,6 +75,7 @@ export const serverToPresenter = {
     listeners: z.number().int().min(0),
     handQueueLength: z.number().int().min(0),
   }),
+  "room:error": errorPayload,
 } as const;
 
 export const serverToAudience = {
@@ -68,17 +92,47 @@ export const serverToAudience = {
     }),
   "voice:stop": empty,
   caption: z.object({ lineId, text }),
-  "slide:changed": z.object({ index: slideIndex, imageDataUrl: z.string().optional() }),
+  "slide:changed": z.object({ index: slideIndex, imageUrl: z.string().optional() }),
+  "room:state": roomStateSchema,
   "hand:granted": empty,
   "hand:position": z.object({ position: z.number().int().min(1) }),
+  "hand:revoked": empty,
 } as const;
+
+export type AckError = { ok: false; error: { code: string; message: string } };
+
+export type PresenterJoinAck =
+  | {
+      ok: true;
+      roomCode: string;
+      state: RoomState;
+      lines: z.infer<typeof lineSchema>[];
+      questions: z.infer<typeof questionSchema>[];
+      sendDelayMs: number;
+      holdMode: HoldMode;
+      listeners: number;
+    }
+  | AckError;
+
+export type AudienceJoinAck =
+  | { ok: true; roomCode: string; state: RoomState; captions: { lineId: string; text: string }[] }
+  | AckError;
 
 type Handlers<T extends Record<string, z.ZodType>> = {
   [K in keyof T]: (payload: z.infer<T[K]>) => void;
 };
 
-/** Event maps for typing Socket.IO on both sides. */
-export type ClientToServerEvents = Handlers<typeof presenterToServer> &
-  Handlers<typeof audienceToServer>;
+/** Event maps for typing Socket.IO on both sides. Join events answer with an ack. */
+export type ClientToServerEvents = Omit<Handlers<typeof presenterToServer>, "presenter:join"> &
+  Omit<Handlers<typeof audienceToServer>, "audience:join"> & {
+    "presenter:join": (
+      payload: z.infer<(typeof presenterToServer)["presenter:join"]>,
+      ack: (res: PresenterJoinAck) => void,
+    ) => void;
+    "audience:join": (
+      payload: z.infer<(typeof audienceToServer)["audience:join"]>,
+      ack: (res: AudienceJoinAck) => void,
+    ) => void;
+  };
 export type ServerToClientEvents = Handlers<typeof serverToPresenter> &
   Handlers<typeof serverToAudience>;

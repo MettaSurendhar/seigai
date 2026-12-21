@@ -6,6 +6,8 @@ import { createApp } from "./app";
 import { createSignSpeakServices } from "./signspeak";
 import { parseConfig } from "./config";
 import { logger } from "./logger";
+import { AudioStore } from "./audio/audioStore";
+import { RoomHub } from "./rooms/roomHub";
 import { attachSockets } from "./sockets";
 import { JsonStore } from "./store/jsonStore";
 import { seedDemo } from "./store/seed";
@@ -23,9 +25,12 @@ async function main(): Promise<void> {
 
   const signSpeak = createSignSpeakServices(config);
   const webDir = path.join(repoRoot, "apps/web/dist");
-  const app = createApp({ config, store, signSpeak, webDir });
+  const hub = new RoomHub();
+  const audio = new AudioStore();
+  const app = createApp({ config, store, signSpeak, webDir, hub, audio });
   const server = createServer(app);
-  attachSockets(server);
+  attachSockets(server, { hub, store, config, signSpeak, audio });
+  setInterval(() => hub.sweep(), 60_000).unref();
 
   server.on("error", (error: NodeJS.ErrnoException) => {
     logger.error(

@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { PasscodeGate } from "./components/PasscodeGate";
 import { ComingSoon } from "./pages/ComingSoon";
+import { Audience } from "./pages/Audience";
 import { DevRealtime } from "./pages/DevRealtime";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
@@ -20,7 +21,7 @@ export const router = createBrowserRouter([
           { path: "/dev/realtime", element: <DevRealtime /> },
         ],
       },
-      { path: "/r/:roomCode", element: <ComingSoon title="Audience" /> },
+      { path: "/r/:roomCode", element: <Audience /> },
       { path: "*", element: <NotFound /> },
     ],
   },
