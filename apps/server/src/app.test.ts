@@ -32,9 +32,12 @@ async function startApp(withWeb = false) {
 }
 
 describe("HTTP API", () => {
-  it("reports health without a passcode", async () => {
+  it("reports health without a passcode, with security headers", async () => {
     const get = await startApp();
-    expect(await (await get("/api/health")).json()).toEqual({ ok: true, mock: true });
+    const res = await get("/api/health");
+    expect(await res.json()).toEqual({ ok: true, mock: true });
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("permissions-policy")).toContain("camera=(self)");
   });
 
   it("blocks presentations without the right passcode", async () => {

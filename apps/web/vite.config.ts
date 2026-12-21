@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
   const target = `http://127.0.0.1:${PORT || 8787}`;
   return {
     plugins: [react(), tailwindcss()],
+    // The main chunk is React, zod and Socket.IO (about 215 kB gzipped); pdf.js and presenter pages load on demand.
+    build: { chunkSizeWarningLimit: 800 },
     server: {
       port: 5173,
       strictPort: true,

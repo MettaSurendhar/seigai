@@ -45,6 +45,16 @@ export function createApp({ config, store, signSpeak, webDir, hub = new RoomHub(
   app.disable("x-powered-by");
   // Render and Railway put one proxy in front; this makes req.ip the real client.
   if (config.NODE_ENV === "production") app.set("trust proxy", 1);
+  app.use((_req, res, next) => {
+    res.set({
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "X-Frame-Options": "DENY",
+      // Camera and microphone only for this site; nothing else.
+      "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(), payment=()",
+    });
+    next();
+  });
   // Slide images are large; everything else stays small.
   app.use("/api/presentations/:id/slides", express.json({ limit: "40mb" }));
   app.use(express.json());

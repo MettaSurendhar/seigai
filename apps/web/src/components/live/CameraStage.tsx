@@ -64,7 +64,7 @@ export function CameraStage({ recognition: r, slides, slideIndex, onSlide }: Pro
       )}
       <div className="absolute bottom-3 left-3 flex flex-wrap gap-2">
         {running ? (
-          <button type="button" className="btn bg-black/75 text-white" onClick={() => void r.stop()}>Stop recognition</button>
+          <button type="button" className="btn border-white bg-black/75 text-white dark:border-white dark:text-white" onClick={() => void r.stop()}>Stop recognition</button>
         ) : (
           <button type="button" className="btn btn-primary" onClick={() => void r.start()} disabled={r.quotaOut}>
             {r.phase === "off" ? "Start" : "Start again"}
@@ -73,7 +73,7 @@ export function CameraStage({ recognition: r, slides, slideIndex, onSlide }: Pro
         {manual && r.phase === "live" && (
           <button
             type="button"
-            className={`btn ${r.recognizing ? "bg-green-700 text-white" : "bg-black/75 text-white"}`}
+            className={`btn border-white text-white dark:border-white dark:text-white ${r.recognizing ? "bg-green-700" : "bg-black/75"}`}
             aria-pressed={r.recognizing}
             onClick={() => (r.recognizing ? r.stopSigning() : r.startSigning())}
           >
@@ -85,9 +85,9 @@ export function CameraStage({ recognition: r, slides, slideIndex, onSlide }: Pro
         <div className="absolute right-3 bottom-3 w-56 rounded-lg bg-black/75 p-2">
           {slide?.imageDataUrl ? <img src={slide.imageDataUrl} alt={`Slide ${slideIndex + 1}`} className="rounded" /> : <p className="text-sm">{slide?.text.slice(0, 120)}</p>}
           <div className="mt-2 flex items-center justify-between">
-            <button type="button" className="btn min-h-10 bg-black/60 px-3 text-white" onClick={() => onSlide(slideIndex - 1)} disabled={slideIndex === 0} aria-label="Previous slide">←</button>
+            <button type="button" className="btn min-h-10 border-white bg-black/60 px-3 text-white dark:border-white dark:text-white" onClick={() => onSlide(slideIndex - 1)} disabled={slideIndex === 0} aria-label="Previous slide">←</button>
             <span>{slideIndex + 1} / {slides.length}</span>
-            <button type="button" className="btn min-h-10 bg-black/60 px-3 text-white" onClick={() => onSlide(slideIndex + 1)} disabled={slideIndex >= slides.length - 1} aria-label="Next slide">→</button>
+            <button type="button" className="btn min-h-10 border-white bg-black/60 px-3 text-white dark:border-white dark:text-white" onClick={() => onSlide(slideIndex + 1)} disabled={slideIndex >= slides.length - 1} aria-label="Next slide">→</button>
           </div>
         </div>
       )}

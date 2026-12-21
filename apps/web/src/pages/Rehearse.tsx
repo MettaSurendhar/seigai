@@ -9,6 +9,7 @@ import { VoicePanel } from "../components/rehearse/VoicePanel";
 import { UsageMeter } from "../components/UsageMeter";
 import { useMockMode } from "../lib/useHealth";
 import { usePresentation } from "../lib/usePresentation";
+import { useTitle } from "../lib/useTitle";
 
 const TABS = [
   { id: "context", label: "Context" },
@@ -26,6 +27,7 @@ export function Rehearse() {
   const [slideIndex, setSlideIndex] = useState(0);
   const [tab, setTab] = useState<Tab>("take");
   const mock = useMockMode();
+  useTitle(presentation ? `Rehearse: ${presentation.title}` : "Rehearse");
 
   if (loadError) {
     return (

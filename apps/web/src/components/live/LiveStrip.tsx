@@ -22,7 +22,7 @@ export function LiveStrip({ lines, preview, hold, sendDelayMs, onDrop }: Props) 
   };
 
   return (
-    <section aria-label="Live translation" className={`relative rounded-xl border-4 p-2 ${hold ? "border-amber-600 [background:repeating-linear-gradient(45deg,transparent,transparent_12px,rgb(217_119_6/0.15)_12px,rgb(217_119_6/0.15)_24px)]" : "border-transparent"}`}>
+    <section aria-label="Live translation" className={`sticky bottom-0 z-10 rounded-xl border-4 bg-stone-50 p-2 dark:bg-stone-950 ${hold ? "border-amber-600 [background:repeating-linear-gradient(45deg,transparent,transparent_12px,rgb(217_119_6/0.15)_12px,rgb(217_119_6/0.15)_24px)]" : "border-transparent"}`}>
       {hold && <p className="mb-2 font-bold text-amber-900 dark:text-amber-200">Voice on hold — press H to resume</p>}
       <ol ref={strip} onScroll={onScroll} className="flex min-h-40 gap-3 overflow-x-auto pb-2">
         {sorted.length === 0 && !preview && <li className="self-center px-4 text-lg">Lines appear here as you sign.</li>}

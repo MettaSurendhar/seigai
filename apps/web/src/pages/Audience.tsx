@@ -4,6 +4,7 @@ import { AskBar } from "../components/audience/AskBar";
 import { CaptionList } from "../components/audience/CaptionList";
 import { JoinForm } from "../components/audience/JoinForm";
 import { useAudienceRoom } from "../lib/useAudienceRoom";
+import { useTitle } from "../lib/useTitle";
 import { useWakeLock } from "../lib/wakeLock";
 
 const statusOf = (s: ReturnType<typeof useAudienceRoom>) => {
@@ -18,6 +19,7 @@ const statusOf = (s: ReturnType<typeof useAudienceRoom>) => {
 export function Audience() {
   const roomCode = (useParams().roomCode ?? "").toUpperCase();
   const room = useAudienceRoom(roomCode);
+  useTitle(room.state?.title ?? "Join the talk");
   const [captionsOn, setCaptionsOn] = useState(true);
   const [textSize, setTextSize] = useState(26);
   const [volume, setVolume] = useState(1);

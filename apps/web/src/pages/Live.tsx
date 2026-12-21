@@ -10,6 +10,7 @@ import { TypeLine } from "../components/live/TypeLine";
 import { useLiveRoom } from "../lib/live/useLiveRoom";
 import { useRecognition } from "../lib/live/useRecognition";
 import { usePresentation } from "../lib/usePresentation";
+import { useTitle } from "../lib/useTitle";
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable);
@@ -18,6 +19,7 @@ export function Live() {
   const id = useParams().id ?? "";
   const { presentation, loadError } = usePresentation(id);
   const room = useLiveRoom(id);
+  useTitle(presentation ? `Live: ${presentation.title}` : "Live");
   const slideIndex = room.state?.slideIndex ?? 0;
   const slideRef = useRef(slideIndex);
   useEffect(() => {

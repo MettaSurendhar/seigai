@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { PresentationSummary } from "@signstage/shared";
 import { NewPresentation } from "../components/NewPresentation";
+import { PrivacyNote } from "../components/PrivacyNote";
+import { useTitle } from "../lib/useTitle";
 import type { GateContext } from "../components/PasscodeGate";
 import { PresentationCard } from "../components/PresentationCard";
 import { ApiError, listPresentations } from "../lib/api";
 
 export function Home() {
+  useTitle("Your presentations");
   const { lock } = useOutletContext<GateContext>();
   const [presentations, setPresentations] = useState<PresentationSummary[]>();
   const [error, setError] = useState("");
@@ -38,6 +41,7 @@ export function Home() {
 
   return (
     <>
+      <PrivacyNote />
       <h1 className="mb-6 text-3xl font-bold">Your presentations</h1>
       <NewPresentation />
       {error ? (

@@ -1,0 +1,30 @@
+# Render blueprint: one web service that serves the API, Socket.IO and the built web app.
+services:
+  - type: web
+    name: signstage
+    runtime: node
+    plan: starter # free instances sleep; starter stays awake for judges through Jan 5
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: MOCK_SIGN_SPEAK
+        value: "false"
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: PRESENTER_PASSCODE
+        sync: false
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: SIGN_SPEAK_API_KEY
+        sync: false
+      - key: MAX_SESSION_SECONDS
+        value: "600"
+      - key: IDLE_HANGUP_SECONDS
+        value: "60"
+      - key: QUOTA_RESERVE_SECONDS
+        value: "1800"

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Outlet } from "react-router-dom";
 import { ApiError, listPresentations, passcode } from "../lib/api";
+import { useTitle } from "../lib/useTitle";
 
 /** Asks for the presenter passcode once per browser tab. The server checks every request. */
 export function PasscodeGate() {
@@ -8,6 +9,7 @@ export function PasscodeGate() {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
+  useTitle(unlocked ? "" : "Presenter sign in");
 
   const lock = (message: string) => {
     passcode.clear();
