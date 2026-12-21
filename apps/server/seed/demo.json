@@ -1,0 +1,37 @@
+{
+  "id": "demo-talk",
+  "title": "Demo talk",
+  "slides": [
+    {
+      "index": 0,
+      "text": "Real-time data with Apache Kafka\nHow our clinic cut wait times"
+    },
+    {
+      "index": 1,
+      "text": "The problem\nPatients waited forty minutes\nStaff used three separate systems"
+    },
+    {
+      "index": 2,
+      "text": "Our solution\nKafka streams every check-in event\nPostgreSQL stores the history\nGrafana shows the live queue"
+    },
+    {
+      "index": 3,
+      "text": "Results\nWait time fell from forty minutes to five\nQuestions?"
+    }
+  ],
+  "script": "Hello everyone. Today I will show how our clinic cut wait times.\n---\nPatients waited forty minutes. Staff used three separate systems.\n---\nWe use Kafka to stream every check-in event. PostgreSQL stores the history, and Grafana shows the live queue.\n---\nOur wait time fell from forty minutes to five. What questions do you have?",
+  "glossary": ["Apache Kafka", "Kafka", "PostgreSQL", "Grafana"],
+  "dictionary": [
+    {
+      "id": "demo-kafka",
+      "heard": "cafka",
+      "meant": "Kafka",
+      "source": "rehearsal",
+      "hits": 1,
+      "enabled": true
+    }
+  ],
+  "voice": { "provider": "signspeak", "gender": "female", "tone": "warm", "rate": 1 },
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "updatedAt": "2026-12-22T00:00:00.000Z"
+}
