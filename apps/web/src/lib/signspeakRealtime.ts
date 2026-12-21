@@ -24,6 +24,8 @@ async function openCamera(): Promise<MediaStream> {
   }
 }
 
+const cancelled = () => new RealtimeError("cancelled", "The call was cancelled.");
+
 /** Waits for ICE gathering so the offer holds every candidate (no trickle needed). */
 function gatherIce(pc: RTCPeerConnection): Promise<void> {
   if (pc.iceGatheringState === "complete") return Promise.resolve();
@@ -58,14 +60,21 @@ export class SignSpeakWebRtc implements Transport {
   private stream?: MediaStream;
   private callUrl?: string;
   private secret?: string;
+  /** Set by close(); a call that finishes connecting afterwards is hung up at once. */
+  private closed = false;
 
   /** `onStream` receives the camera for the preview, and null when it stops. */
   constructor(private readonly onStream?: (stream: MediaStream | null) => void) {}
 
   async open(secret: RealtimeSecretResponse, emit: (event: RawEvent) => void): Promise<void> {
     this.secret = secret.clientSecret;
-    this.stream = await openCamera();
-    this.onStream?.(this.stream);
+    const stream = await openCamera();
+    if (this.closed) {
+      for (const track of stream.getTracks()) track.stop();
+      throw cancelled();
+    }
+    this.stream = stream;
+    this.onStream?.(stream);
 
     const pc = new RTCPeerConnection({ iceServers: secret.iceServers });
     this.pc = pc;
@@ -109,7 +118,13 @@ export class SignSpeakWebRtc implements Transport {
     if (!res.ok) throw await errorFrom(res);
     const location = res.headers.get("Location");
     if (location) this.callUrl = new URL(location, secret.callsUrl).toString();
-    await pc.setRemoteDescription({ type: "answer", sdp: await res.text() });
+    const answer = await res.text();
+    if (this.closed) {
+      // Hang up was pressed while the call was being created: end it now, or it keeps billing.
+      await this.deleteCall().catch(() => undefined);
+      throw cancelled();
+    }
+    await pc.setRemoteDescription({ type: "answer", sdp: answer });
   }
 
   send(event: RawEvent): void {
@@ -120,22 +135,28 @@ export class SignSpeakWebRtc implements Transport {
   }
 
   async close(): Promise<void> {
+    this.closed = true;
     try {
-      // Closing the peer connection alone does not end the session: always DELETE.
-      if (this.callUrl) {
-        const res = await fetch(this.callUrl, { method: "DELETE", headers: this.authHeader() });
-        if (!res.ok && res.status !== 404) throw await errorFrom(res);
-      }
+      await this.deleteCall();
     } finally {
       this.release();
     }
   }
 
   closeOnUnload(): void {
+    this.closed = true;
     if (this.callUrl) {
       void fetch(this.callUrl, { method: "DELETE", headers: this.authHeader(), keepalive: true }).catch(() => undefined);
     }
     this.release();
+  }
+
+  /** Closing the peer connection alone does not end the session: always DELETE. */
+  private async deleteCall(): Promise<void> {
+    if (!this.callUrl) return;
+    const res = await fetch(this.callUrl, { method: "DELETE", headers: this.authHeader() });
+    // After the session has ended, the client secret gets 401 and the call 404: already over.
+    if (!res.ok && res.status !== 401 && res.status !== 404) throw await errorFrom(res);
   }
 
   private authHeader() {

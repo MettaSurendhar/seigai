@@ -61,6 +61,8 @@ export class RealtimeSession {
       if (this.closed) return;
       this.local({ type: "local.call_created" });
     } catch (error) {
+      // An error caused by our own hang-up is not worth showing.
+      if (this.closed) return;
       this.reportError(error);
       await this.hangUp("fatal_error");
     }
