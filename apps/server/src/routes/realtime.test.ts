@@ -57,7 +57,7 @@ describe("POST /api/realtime/secret", () => {
     expect((await post({ purpose: "presenter" }, "nope")).status).toBe(401);
     expect((await post({ purpose: "presenter", mode: "D" })).status).toBe(400);
     expect((await post({ purpose: "presenter", roomCode: "abcd" })).status).toBe(400);
-    expect((await post({ purpose: "question" })).status).toBe(501);
+    expect((await post({ purpose: "question", roomCode: "ABCD", socketId: "x" }, "")).status).toBe(403);
   });
 
   it("allows 10 requests a minute", async () => {
@@ -86,6 +86,7 @@ describe("POST /api/realtime/secret", () => {
   it("shows Sign-Speak's error code and message", async () => {
     const secrets = {
       mintPresenter: () => Promise.reject(new SignSpeakError(401, "invalid_api_key", "Bad key")),
+      mintQuestion: () => Promise.reject(new Error("unused")),
     };
     const post = await startApp({ secrets });
     const res = await post({ purpose: "presenter" });

@@ -19,6 +19,10 @@ export class MockRealtimeSecrets implements RealtimeSecrets {
       attempts: [],
     };
   }
+
+  async mintQuestion(): Promise<MintedSecret> {
+    return this.mintPresenter("C");
+  }
 }
 
 /** Pretends the account has 100 minutes and has used none. */

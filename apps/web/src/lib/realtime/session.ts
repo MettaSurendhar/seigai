@@ -79,6 +79,11 @@ export class RealtimeSession {
     this.send({ type: "slr.stop" });
   }
 
+  /** Sends any client event, such as asr.mute or asr.unmute. */
+  sendEvent(type: string): void {
+    this.send({ type });
+  }
+
   async hangUp(reason: HangUpReason = "user"): Promise<void> {
     if (this.closed) return;
     this.closed = true;

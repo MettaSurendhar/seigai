@@ -89,7 +89,7 @@ export function Audience() {
         <img src={room.slide.url} alt={`Current slide, ${room.slide.index + 1}`} className="w-full rounded-lg border-2 border-stone-300 dark:border-stone-700" onError={(e) => (e.currentTarget.hidden = true)} onLoad={(e) => (e.currentTarget.hidden = false)} />
       )}
       {captionsOn && <CaptionList captions={room.captions} playingLineId={room.player.playingLineId} textSize={textSize} />}
-      {room.state?.status === "live" && <AskBar socket={room.socket} state={room.state} />}
+      {room.state?.status === "live" && <AskBar socket={room.socket} state={room.state} roomCode={roomCode} />}
     </div>
   );
 }

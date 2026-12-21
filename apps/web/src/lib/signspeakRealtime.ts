@@ -7,6 +7,18 @@ const ICE_GATHER_TIMEOUT_MS = 3000;
 const CAMERA_BLOCKED =
   "SignStage needs your camera to read your signing. Allow camera access in your browser's address bar, then try again.";
 
+const MIC_BLOCKED = "Allow microphone access to ask your question, or type it instead.";
+
+async function openMicrophone(): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+  } catch (error) {
+    const name = (error as DOMException).name;
+    if (name === "NotAllowedError") throw new RealtimeError("mic_blocked", MIC_BLOCKED);
+    throw new RealtimeError("mic_error", `The microphone could not start (${name}).`);
+  }
+}
+
 async function openCamera(): Promise<MediaStream> {
   try {
     return await navigator.mediaDevices.getUserMedia({
@@ -63,12 +75,18 @@ export class SignSpeakWebRtc implements Transport {
   /** Set by close(); a call that finishes connecting afterwards is hung up at once. */
   private closed = false;
 
-  /** `onStream` receives the camera for the preview, and null when it stops. */
-  constructor(private readonly onStream?: (stream: MediaStream | null) => void) {}
+  /**
+   * `onStream` receives the camera for the preview, and null when it stops.
+   * `kind` "asr" sends the microphone instead (audience questions).
+   */
+  constructor(
+    private readonly onStream?: (stream: MediaStream | null) => void,
+    private readonly kind: "slr" | "asr" = "slr",
+  ) {}
 
   async open(secret: RealtimeSecretResponse, emit: (event: RawEvent) => void): Promise<void> {
     this.secret = secret.clientSecret;
-    const stream = await openCamera();
+    const stream = this.kind === "asr" ? await openMicrophone() : await openCamera();
     if (this.closed) {
       for (const track of stream.getTracks()) track.stop();
       throw cancelled();
@@ -99,8 +117,14 @@ export class SignSpeakWebRtc implements Transport {
     };
 
     // Sign-Speak reads audio from the first media section and video from the second.
-    pc.addTransceiver("audio", { direction: "sendonly" });
-    for (const track of this.stream.getVideoTracks()) pc.addTrack(track, this.stream);
+    if (this.kind === "asr") {
+      for (const track of this.stream.getAudioTracks()) pc.addTrack(track, this.stream);
+      // Unknown whether ASR needs a video section (docs/03 open question 3): send an empty one.
+      pc.addTransceiver("video", { direction: "inactive" });
+    } else {
+      pc.addTransceiver("audio", { direction: "sendonly" });
+      for (const track of this.stream.getVideoTracks()) pc.addTrack(track, this.stream);
+    }
 
     await pc.setLocalDescription(await pc.createOffer());
     await gatherIce(pc);

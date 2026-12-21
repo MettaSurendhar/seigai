@@ -6,6 +6,7 @@ const config = {
   SIGN_SPEAK_LIVE_MODEL: "iris.5.glance",
   SIGN_SPEAK_INTERIM_MODEL: "iris.5.glimpse",
   SIGN_SPEAK_BASE_URL: "https://api.sign-speak.com/v1",
+  SIGN_SPEAK_ASR_MODEL: "asr.1",
 };
 const ok = { client_secret: { value: "s8k_cs_abc", expires_at: 100 }, ice_servers: [] };
 const reject = (code: string, param?: string) => new SignSpeakError(400, code, "No", param);

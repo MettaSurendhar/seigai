@@ -120,3 +120,44 @@ describe("rooms over Socket.IO", () => {
     expect((await ended).status).toBe("ended");
   });
 });
+
+describe("audience questions", () => {
+  it("grants one asker at a time, shows live text to the presenter, then passes the turn", async () => {
+    const { base, client, next } = await start();
+    const presenter = await client();
+    const joined = (await presenter.emitWithAck("presenter:join", { presentationId: "demo-talk", passcode: "stage" })) as Extract<PresenterJoinAck, { ok: true }>;
+    const [ann, ben] = [await client(), await client()];
+    await ann.emitWithAck("audience:join", { roomCode: joined.roomCode, nickname: "Ann" });
+    await ben.emitWithAck("audience:join", { roomCode: joined.roomCode, nickname: "Ben" });
+
+    const annGranted = next(ann, "hand:granted");
+    ann.emit("hand:raise", {});
+    await annGranted;
+    const benPlace = next<{ position: number }>(ben, "hand:position");
+    ben.emit("hand:raise", {});
+    expect((await benPlace).position).toBe(1);
+
+    // Only the asker with the turn gets a question secret.
+    const secret = (body: object) =>
+      fetch(`${base}/api/realtime/secret`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    expect((await secret({ purpose: "question", roomCode: joined.roomCode, socketId: ben.id })).status).toBe(403);
+    const annSecret = await secret({ purpose: "question", roomCode: joined.roomCode, socketId: ann.id });
+    expect(annSecret.status).toBe(200);
+    expect(await annSecret.json()).toMatchObject({ limits: { maxSessionSeconds: 75 } });
+
+    const live = next<{ text: string; final: boolean; askerName?: string }>(presenter, "question:update");
+    ann.emit("question:delta", { questionId: "q1", text: "how do you" });
+    expect(await live).toMatchObject({ text: "how do you", final: false, askerName: "Ann" });
+    ben.emit("question:delta", { questionId: "q2", text: "sneaky" });
+
+    const done = next<{ text: string; final: boolean }>(presenter, "question:update", (q) => q.final);
+    const benGranted = next(ben, "hand:granted");
+    ann.emit("question:done", { questionId: "q1", text: "how do you scale kafka" });
+    expect(await done).toMatchObject({ text: "How do you scale kafka?", final: true });
+    await benGranted;
+
+    const answered = next<{ answered: boolean }>(presenter, "question:update", (q) => q.answered);
+    presenter.emit("question:answered", { id: "q1" });
+    expect((await answered).answered).toBe(true);
+  });
+});

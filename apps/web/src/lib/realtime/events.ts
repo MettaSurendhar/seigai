@@ -52,6 +52,10 @@ export const serverEventSchema = z.discriminatedUnion("type", [
     type: z.literal("sign_activity_detection.activity"),
     state: z.enum(["signing", "idle"]),
   }),
+  z.object({ type: z.literal("asr.transcript.delta"), item_id: z.string(), text: z.string() }),
+  z.object({ type: z.literal("asr.transcript.done"), item_id: z.string(), text: z.string() }),
+  z.object({ type: z.literal("asr.muted") }),
+  z.object({ type: z.literal("asr.unmuted") }),
 ]);
 export type ServerEvent = z.infer<typeof serverEventSchema>;
 

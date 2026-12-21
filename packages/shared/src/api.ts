@@ -21,6 +21,8 @@ export const realtimeSecretRequestSchema = z.object({
   roomCode: roomCodeSchema.optional(),
   /** "auto" starts at A (or C when previews are off) and falls back. */
   mode: z.union([realtimeModeSchema, z.literal("auto")]).default("auto"),
+  /** Questions: the asker's socket id, which must hold the turn in that room. */
+  socketId: z.string().max(100).optional(),
 });
 export type RealtimeSecretRequest = z.input<typeof realtimeSecretRequestSchema>;
 

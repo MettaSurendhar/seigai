@@ -18,6 +18,8 @@ export type SecretMetadata = Record<string, string>;
 /** Mints one-call client secrets for the browser. Real and mock versions exist. */
 export interface RealtimeSecrets {
   mintPresenter(startMode: RealtimeMode, metadata: SecretMetadata): Promise<MintedSecret>;
+  /** Speech recognition for one audience question. `hint` lists names and terms. */
+  mintQuestion(hint: string, metadata: SecretMetadata): Promise<MintedSecret>;
 }
 
 type SlrConfig = Pick<Config, "SIGN_SPEAK_LIVE_MODEL" | "SIGN_SPEAK_INTERIM_MODEL">;
@@ -73,8 +75,31 @@ const secretResponseSchema = z.object({
 export class SignSpeakRealtimeSecrets implements RealtimeSecrets {
   constructor(
     private readonly request: SignSpeakRequest,
-    private readonly config: SlrConfig & Pick<Config, "SIGN_SPEAK_BASE_URL">,
+    private readonly config: SlrConfig & Pick<Config, "SIGN_SPEAK_BASE_URL" | "SIGN_SPEAK_ASR_MODEL">,
   ) {}
+
+  async mintQuestion(hint: string, metadata: SecretMetadata): Promise<MintedSecret> {
+    const raw = await this.request("/realtime/client_secrets", {
+      method: "POST",
+      body: {
+        expires_after_seconds: SECRET_LIFETIME_SECONDS,
+        session: {
+          modalities: ["asr"],
+          asr: { model: this.config.SIGN_SPEAK_ASR_MODEL, hint: hint.slice(0, 1000) },
+          metadata,
+        },
+      },
+    });
+    const parsed = secretResponseSchema.parse(raw);
+    return {
+      clientSecret: parsed.client_secret.value,
+      expiresAt: parsed.client_secret.expires_at,
+      iceServers: parsed.ice_servers,
+      callsUrl: `${this.config.SIGN_SPEAK_BASE_URL}/realtime/calls`,
+      mode: "C",
+      attempts: [],
+    };
+  }
 
   async mintPresenter(startMode: RealtimeMode, metadata: SecretMetadata): Promise<MintedSecret> {
     const attempts: MintedSecret["attempts"] = [];

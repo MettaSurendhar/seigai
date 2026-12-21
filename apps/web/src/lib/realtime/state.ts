@@ -104,5 +104,7 @@ export function reduceRealtime(state: RealtimeState, { dir, event }: LoggedEvent
       };
     case "sign_activity_detection.activity":
       return { ...state, signing: e.state === "signing" };
+    default:
+      return state;
   }
 }

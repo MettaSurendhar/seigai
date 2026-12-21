@@ -54,7 +54,7 @@ export function createApp({ config, store, signSpeak, webDir, hub = new RoomHub(
   app.use("/api", publicRoomRoutes(hub, audio));
   app.use("/api/presentations", presenter, presentationRoutes(store), dictionaryRoutes(store, signSpeak));
   app.use("/api/voice", presenter, voiceRoutes(signSpeak));
-  app.use("/api/realtime", presenter, realtimeRoutes({ config, signSpeak }));
+  app.use("/api/realtime", realtimeRoutes({ config, signSpeak, hub }));
   app.use("/api/usage", presenter, usageRoutes(signSpeak));
   app.use("/api", (_req, res) => sendError(res, 404, "not_found", "No such API route."));
 
