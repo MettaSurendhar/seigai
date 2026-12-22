@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       strictPort: true,
+      // LAN=1 npm run dev: reachable from phones on the same Wi-Fi.
+      host: process.env.LAN === "1" ? true : undefined,
       proxy: {
         "/api": target,
         "/socket.io": { target, ws: true },

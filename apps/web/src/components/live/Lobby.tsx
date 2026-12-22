@@ -1,6 +1,8 @@
 import type { AudienceMode, Presentation } from "@signstage/shared";
 import { useOutputDevices, useOutputLevel } from "../../lib/live/sound";
 import type { useRoomSpeaker } from "../../lib/live/useRoomSpeaker";
+import { useRef, useState } from "react";
+import { CopyButton } from "../ui/CopyButton";
 import { Icon, type IconName } from "../ui/Icon";
 import { QrCode } from "../ui/QrCode";
 import { UsageMeter } from "../UsageMeter";
@@ -37,6 +39,18 @@ function Toggle({ label, body, on, onChange }: { label: string; body: string; on
 
 export function SharePanel({ code, listeners }: { code: string; listeners: number }) {
   const link = audienceLink(code);
+  const linkText = useRef<HTMLSpanElement>(null);
+  const [hint, setHint] = useState(false);
+  const selectLink = () => {
+    const el = linkText.current;
+    if (!el) return;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    getSelection()?.removeAllRanges();
+    getSelection()?.addRange(range);
+    setHint(true);
+  };
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
   return (
     <div className="card grid overflow-hidden md:grid-cols-[1fr_260px]">
       <div className="min-w-0 p-6 sm:p-8">
@@ -45,9 +59,11 @@ export function SharePanel({ code, listeners }: { code: string; listeners: numbe
           {code}
         </div>
         <div className="mt-4 flex max-w-md items-center gap-2 rounded-[10px] border border-line bg-plum-2 py-1.5 pr-1.5 pl-3.5">
-          <span className="min-w-0 flex-1 truncate font-semibold">{link.replace(/^https?:\/\//, "")}</span>
-          <button type="button" className="btn btn-sm" onClick={() => void navigator.clipboard?.writeText(link)}><Icon name="copy" size={16} />Copy link</button>
+          <span ref={linkText} className="min-w-0 flex-1 truncate font-semibold select-all">{link.replace(/^https?:\/\//, "")}</span>
+          <CopyButton text={link} selectOnFail={selectLink} />
         </div>
+        {hint && <p className="mt-2 text-sm text-muted">Copy was blocked by the browser. The link is selected: press Ctrl+C (or long-press on a phone) to copy it.</p>}
+        {local && <p className="mt-2 flex items-start gap-2 text-sm text-hold"><Icon name="alert" size={16} className="mt-0.5" />This link uses this computer's own address, so other devices cannot open it. Open SignStage with its network or public address to share it.</p>}
         <p className="mt-5 flex items-center gap-2 text-muted"><Icon name="users" />{listeners === 1 ? "1 person has joined" : `${listeners} people have joined`}</p>
       </div>
       <div className="grid place-items-center gap-2 border-line bg-gradient-to-br from-plum-3 to-plum-4 p-6 text-center max-md:border-t md:border-l">
