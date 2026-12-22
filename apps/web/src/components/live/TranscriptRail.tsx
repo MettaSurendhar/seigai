@@ -39,6 +39,14 @@ function RoomMicCard({ mic }: { mic: Mic }) {
 /** Transcript (speaking now, up next, earlier) and audience questions. */
 export function TranscriptRail({ lines, preview, sendDelayMs, questions, handQueue, roomMic, onDrop, onAnswered, onHide }: Props) {
   const [tab, setTab] = useState<"lines" | "questions">("lines");
+  // Questions the presenter has already seen; a newer one shows a banner over the transcript.
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
+  const unseen = tab === "lines" ? [...questions].filter((q) => !q.answered && !seen.has(q.id)).sort((a, b) => b.createdAt - a.createdAt)[0] : undefined;
+  const markSeen = () => setSeen(new Set(questions.map((q) => q.id)));
+  const showQuestions = () => {
+    markSeen();
+    setTab("questions");
+  };
   const sorted = [...lines].sort((a, b) => a.createdAt - b.createdAt);
   const now = [...sorted].reverse().find((l) => l.status === "speaking");
   const next = sorted.filter((l) => l.status === "pending" || l.status === "held");
@@ -50,9 +58,22 @@ export function TranscriptRail({ lines, preview, sendDelayMs, questions, handQue
       <div className="border-b border-line bg-plum-2 p-3">
         <div role="tablist" className="seg">
           <button role="tab" type="button" aria-selected={tab === "lines"} onClick={() => setTab("lines")}>Transcript</button>
-          <button role="tab" type="button" aria-selected={tab === "questions"} onClick={() => setTab("questions")}>Questions{open > 0 && <span className="count">{open}</span>}</button>
+          <button role="tab" type="button" aria-selected={tab === "questions"} onClick={showQuestions}>Questions{open > 0 && <span className="count">{open}</span>}</button>
         </div>
       </div>
+      {unseen && (
+        <div role="status" className="flex items-start gap-3 border-b border-plum-7 bg-plum-4 px-4 py-3">
+          <Icon name="hand" className="mt-1 shrink-0 text-plum-11" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-extrabold text-plum-11">{unseen.final ? "New question" : "Someone is asking"}{unseen.askerName ? ` · ${unseen.askerName}` : ""}</p>
+            <p className="line-clamp-3 text-lg leading-snug font-semibold text-heading">{unseen.text || "…"}</p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-1.5">
+            <button type="button" className="btn btn-sm btn-primary" onClick={showQuestions}>Show</button>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={markSeen}>Dismiss</button>
+          </div>
+        </div>
+      )}
       {tab === "lines" ? (
         <div role="tabpanel" className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
           {now ? (
@@ -83,8 +104,9 @@ export function TranscriptRail({ lines, preview, sendDelayMs, questions, handQue
               <p className="text-[13px] font-bold text-muted">Earlier</p>
               <ul className="mt-2 grid gap-2.5">
                 {earlier.map((l) => (
-                  <li key={l.id} className={`grid grid-cols-[52px_1fr] gap-2.5 ${l.status === "dropped" ? "text-muted line-through" : "text-muted"}`}>
-                    <time className="pt-0.5 text-[13px] text-plum-8 tabular-nums">{time(l.createdAt)}</time><span>{l.text}</span>
+                  <li key={l.id} className="grid grid-cols-[52px_1fr] gap-2.5 text-muted">
+                    <time className="pt-0.5 text-[13px] text-plum-8 tabular-nums">{time(l.createdAt)}</time>
+                    <span>{l.status === "dropped" ? <><span className="badge mr-2 align-middle text-[12px]">Dropped</span><s>{l.text}</s></> : l.text}</span>
                   </li>
                 ))}
               </ul>

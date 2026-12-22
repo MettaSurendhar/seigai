@@ -136,7 +136,8 @@ export function useRecognition(onLine: (line: FinalLine) => void) {
     endedReason,
     error,
     stream,
-    quotaOut: endedReason === "quota_exceeded" || error?.code === "quota_exceeded",
+    // Minutes or today's visitor sessions are used up: starting again cannot work.
+    quotaOut: ["quota_exceeded", "daily_limit"].includes(endedReason ?? "") || ["quota_exceeded", "daily_limit"].includes(error?.code ?? ""),
     start: () => connect(false),
     stop: () => session.current?.hangUp("user"),
     startSigning: () => session.current?.startSigning(),

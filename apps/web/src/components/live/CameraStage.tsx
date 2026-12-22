@@ -57,7 +57,7 @@ export function CameraStage({ recognition: r, slides, slideIndex, hold, delaySec
         </div>
       )}
       {r.phase === "ended" && r.endedReason && (
-        <p role="alert" className="glass absolute inset-x-3 top-16 rounded-[12px] p-3 sm:inset-x-4">{REASON[r.endedReason] ?? `Recognition ended (${r.endedReason}).`}</p>
+        <p role="alert" className="glass absolute inset-x-3 top-16 rounded-[12px] p-3 sm:inset-x-4">{REASON[r.endedReason] ?? (r.error?.code === r.endedReason ? r.error.message : `Recognition ended (${r.endedReason}).`)}</p>
       )}
       <div className="absolute bottom-3 left-3 flex flex-wrap gap-2 sm:bottom-4 sm:left-4">
         {running ? (

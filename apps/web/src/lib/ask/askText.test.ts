@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AskText } from "./askText";
+import { AskText, joinItems } from "./askText";
 
 describe("AskText", () => {
   it("joins finished items with the one in progress", () => {
@@ -11,5 +11,16 @@ describe("AskText", () => {
     expect(t.finish("b", "it today")).toBe("how do you scale it today");
     expect(t.finish("b", "it today")).toBe("how do you scale it today");
     expect(t.replace("typed instead")).toBe("typed instead");
+  });
+});
+
+describe("joinItems", () => {
+  it("mends a full stop that a pause put before a joining word", () => {
+    expect(joinItems(["How does it handle Kafka streams.", "When the network is slow?"])).toBe("How does it handle Kafka streams when the network is slow?");
+  });
+  it("keeps real sentence breaks, questions and initials", () => {
+    expect(joinItems(["Thanks for the talk.", "How does it scale?"])).toBe("Thanks for the talk. How does it scale?");
+    expect(joinItems(["Is it fast?", "And cheap?"])).toBe("Is it fast? And cheap?");
+    expect(joinItems(["", "  hello  "])).toBe("hello");
   });
 });

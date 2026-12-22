@@ -36,6 +36,11 @@ export function collectTake(log: LoggedEvent[]): CollectedTake {
   return { rawText: lastDelta?.text ?? "", segmentIds: lastDelta?.ids ?? [], confidence: null };
 }
 
+/** True when IRIS saw no signing at all in this take, so there is nothing to wait for. */
+export function takeQuiet(log: LoggedEvent[]): boolean {
+  return !log.some(({ dir, event }) => dir === "in" && (event.type === "slr.started" || event.type === "slr.transcript.delta" || event.type === "slr.transcript.done"));
+}
+
 /** True once a take can be closed: an utterance finished after Stop, or nothing is still running. */
 export function takeSettled(log: LoggedEvent[], stoppedAt: number): boolean {
   let recognizing = false;

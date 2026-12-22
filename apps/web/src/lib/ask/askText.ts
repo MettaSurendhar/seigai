@@ -1,3 +1,17 @@
+/** Words that usually continue a sentence. A pause before them ends an ASR item, not the thought. */
+const CONTINUES = /^(when|while|because|if|and|but|or|so|that|which|who|where|whether|than|then|unless|until|although|though|since|after|before|with|without|for|to|of|in|on)\b/i;
+
+/** Joins finished ASR items, mending a full stop that a pause put in the middle of a sentence. */
+export function joinItems(parts: string[]): string {
+  let out = "";
+  for (const raw of parts.map((t) => t.trim()).filter(Boolean)) {
+    if (out.endsWith(".") && !out.endsWith("..") && CONTINUES.test(raw)) {
+      out = `${out.slice(0, -1)} ${raw[0]!.toLowerCase()}${raw.slice(1)}`;
+    } else out = out ? `${out} ${raw}` : raw;
+  }
+  return out;
+}
+
 /** Builds the question text from finished ASR items plus the one still in progress. */
 export class AskText {
   private done: { id: string; text: string }[] = [];
@@ -22,6 +36,6 @@ export class AskText {
   }
 
   get text(): string {
-    return [...this.done.map((d) => d.text), this.current.text].map((t) => t.trim()).filter(Boolean).join(" ");
+    return joinItems([...this.done.map((d) => d.text), this.current.text]);
   }
 }

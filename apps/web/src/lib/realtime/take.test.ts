@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fixtureFor } from "../../mock/fixtures";
 import type { LoggedEvent } from "./events";
-import { collectTake, takeSettled } from "./take";
+import { collectTake, takeQuiet, takeSettled } from "./take";
 
 const ev = (at: number, event: LoggedEvent["event"]): LoggedEvent => ({ at, dir: "in", event });
 const done = (at: number, text: string, confidence: number | null) =>
@@ -33,5 +33,13 @@ describe("takeSettled", () => {
     expect(takeSettled([...log, done(6, "b", 1)], 5)).toBe(true);
     expect(takeSettled([...log, ev(6, { type: "slr.stopped" })], 5)).toBe(true);
     expect(takeSettled([ev(1, { type: "session.ended", reason: "expired" })], 5)).toBe(true);
+  });
+});
+
+describe("takeQuiet", () => {
+  it("is true until IRIS starts recognising", () => {
+    const at = (type: string, n: number) => ({ at: n, dir: "in" as const, event: { type } });
+    expect(takeQuiet([at("session.created", 1), at("session.admitted", 2)])).toBe(true);
+    expect(takeQuiet([at("session.admitted", 2), at("slr.started", 3)])).toBe(false);
   });
 });

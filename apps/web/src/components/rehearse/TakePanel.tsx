@@ -77,6 +77,9 @@ export function TakePanel({ presentation, slideIndex, mock, onDictionary }: Prop
         <span className="text-[15px] text-muted">or press <span className="kbd">Space</span></span>
       </div>
       {take.preview && <p className="text-center text-lg text-muted italic">{take.preview}</p>}
+      {take.notice && !take.error && (
+        <p role="status" className="card flex items-start gap-2 p-3 text-[15px]"><Icon name="info" className="mt-0.5 text-plum-9" />{take.notice}</p>
+      )}
       {take.error && (
         <p role="alert" className="card flex items-center gap-2 border-danger p-3 font-semibold text-danger"><Icon name="alert" />{take.error.message} ({take.error.code})</p>
       )}
