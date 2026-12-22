@@ -24,6 +24,17 @@ describe("seedDemo", () => {
     expect((await store.get("demo-talk"))?.title).toBe("My edit");
   });
 
+  it("gives an existing demo without images the illustrated slides, keeping its rules", async () => {
+    const store = new JsonStore(await tempDir());
+    const plain = samplePresentation({ title: "My demo", slides: [{ index: 0, text: "Old" }] });
+    await store.save({ ...plain, dictionary: [{ id: "r", heard: "grafanna", meant: "Grafana", source: "manual", hits: 0, enabled: true }] });
+    await seedDemo(store);
+    const after = await store.get("demo-talk");
+    expect(after?.title).toBe("My demo");
+    expect(after?.dictionary.map((d) => d.heard)).toEqual(["grafanna"]);
+    expect(after?.slides.every((s) => s.imageDataUrl?.startsWith("data:image/jpeg;base64,"))).toBe(true);
+  });
+
   it("does not overwrite a corrupt demo file", async () => {
     const dir = await tempDir();
     const file = path.join(dir, "demo-talk.json");

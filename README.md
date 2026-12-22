@@ -13,12 +13,21 @@ Built for the IRIS 5 Hackathon (Build with Sign-Speak), December 2026.
 - **Rehearse** (`/p/:id/rehearse`): upload slides (PDF), add a script and glossary, sign takes,
   correct what IRIS heard. Corrections become a personal dictionary ("cafka" → "Kafka") and are
   sent to Sign-Speak as feedback. Pick and preview the voice.
-- **Live** (`/p/:id/live`): camera with a signing indicator, a live strip of every line (pending,
-  speaking, spoken, held, dropped) with fixed words underlined, a send delay to drop a line before
-  it is spoken, **Hold voice** (`H`) that silences every device at once, slide control, room code
-  and QR, and the audience questions panel.
-- **Audience** (`/r/:code`): tap to join and turn on sound, hear the voice, read large captions,
-  follow the slides, raise a hand and ask by voice (or by typing).
+- **Before live**: choose how the audience listens.
+  - **Room speakers**: the presenter's device plays the voice through the venue's sound system
+    (output device picker, a test sound with a visible level meter for a presenter who cannot hear
+    it). Optional caption screen for a projector (`/r/:code/screen`), questions captioned from
+    the room microphone, and a QR code for captions on phones.
+  - **Personal devices**: each person scans a QR code and listens on their own phone with earbuds.
+- **Live** (`/p/:id/live`): camera with a signing indicator, a transcript of what is speaking now,
+  what is up next (with a countdown and Drop) and what was said, fixed words marked, **Hold voice**
+  (`H`) that silences every device at once, slide control, the questions panel, and session
+  settings (send delay, hold behaviour, listening mode, transcript download).
+- **Audience** (`/r/:code`): tap to join and turn on sound, read large captions, follow the slides,
+  raise a hand and ask by voice (or by typing). In room-speakers mode phones show captions only.
+
+Light and dark themes (plum palette, Atkinson Hyperlegible Next), keyboard shortcuts, and layouts
+for phones, tablets and laptops.
 
 ## How it works
 
@@ -51,7 +60,11 @@ cp .env.example .env        # keep MOCK_SIGN_SPEAK=true to use no API minutes
 npm run dev                 # server on :8787, web on http://localhost:5173
 ```
 
-Open http://localhost:5173 and enter `PRESENTER_PASSCODE` from `.env`. In mock mode, recognition
+Open http://localhost:5173 and enter `PRESENTER_PASSCODE` from `.env`. To try the audience page
+on a phone on the same Wi-Fi, run `LAN=1 npm run dev` and open the presenter page with the
+computer's network address (for example `http://192.168.0.10:5173`), so the room link and QR code
+point to an address the phone can reach. Phones need HTTPS for the microphone, so questions are
+typed in this setup. In mock mode, recognition
 replays saved event logs, speech is a silent MP3 of the right length, and nothing calls
 Sign-Speak. The hidden page `/dev/realtime` shows every real-time event, for testing real mode.
 
@@ -62,8 +75,11 @@ Other commands: `npm test` (Vitest, all workspaces), `npm run typecheck`, `npm r
 
 `render.yaml` describes one Render web service (HTTPS is required for camera and microphone).
 Set `PRESENTER_PASSCODE`, `ADMIN_PASSCODE` (both must differ from the defaults in production),
-`SIGN_SPEAK_API_KEY` and `PUBLIC_BASE_URL` in the Render dashboard. A "Demo talk" is seeded on
-every boot, so an empty disk still has an example.
+`SIGN_SPEAK_API_KEY` and `PUBLIC_BASE_URL` in the Render dashboard. The blueprint attaches a
+1 GB persistent disk at `/var/data` (`DATA_DIR`), so talks, slides and learned rules survive
+restarts and redeploys; Render's own file system is wiped on each deploy. A "Demo talk" with an
+illustrated six-slide deck is added on first boot; the same deck is in
+`apps/server/seed/demo-talk.pdf` for uploading or for a demo video.
 
 ## Safety limits
 

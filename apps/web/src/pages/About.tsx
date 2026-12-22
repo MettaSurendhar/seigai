@@ -19,31 +19,33 @@ export function About() {
       </p>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-bold">Try it with two tabs (about 5 minutes)</h2>
+        <h2 className="text-2xl font-bold">Try it in about 5 minutes</h2>
         <ol className="list-decimal space-y-2 pl-6">
           <li>
-            Open <Link to="/" className="font-semibold text-plum-11 underline underline-offset-4">the home page</Link> and enter the judge passcode from the submission form.
+            Open <Link to="/" className="font-semibold text-plum-11 underline underline-offset-4">Talks</Link> and enter the
+            judge passcode from the submission form.
           </li>
           <li>
-            Choose <strong>Rehearse</strong> on &quot;Demo talk&quot;. Add a glossary term, correct a take (&quot;cafka&quot; →
-            &quot;Kafka&quot;) and see the rule appear in the dictionary. Press <strong>Preview voice</strong>.
+            Choose <strong>Rehearse</strong> on &quot;Demo talk&quot;. Correct a take (&quot;cafka&quot; becomes &quot;Kafka&quot;) and
+            see the rule appear under <strong>Learned</strong>. Press <strong>Preview voice</strong> in the Voice tab.
           </li>
           <li>
-            Choose <strong>Go live</strong>. Press the <strong>Room</strong> button to see the room code and QR code.
+            Choose <strong>Go live</strong>, then how the audience listens:
+            <ul className="mt-1 list-disc space-y-1 pl-6">
+              <li><strong>Personal devices</strong>: open the room link or scan the QR code with your phone, or a second tab, and press <strong>Join and turn on sound</strong>.</li>
+              <li><strong>Room speakers</strong>: this computer plays the voice. Press <strong>Play test sound</strong> and watch the level bar; open the caption screen in a second window.</li>
+            </ul>
           </li>
           <li>
-            Open the audience link in a second tab or on your phone and press <strong>Join and turn on sound</strong>.
+            Press <strong>Start presenting</strong> and sign to the camera, or type a line to speak. Captions follow on the
+            audience devices. Press <kbd className="kbd">H</kbd> to hold the voice; press it again to resume.
           </li>
           <li>
-            In the presenter tab press <strong>Start</strong> and sign to the camera (or type a line to speak). The audience
-            tab plays the voice and shows captions. Press <kbd className="kbd">H</kbd> to hold the voice; press it again to resume.
-          </li>
-          <li>
-            In the audience tab press <strong>Raise hand</strong>, ask a question, and press <strong>Send</strong>. It appears
-            live in the presenter&apos;s Questions panel.
+            On the phone, press <strong>Raise hand to ask</strong>, ask a question and press <strong>Send</strong>. It appears
+            live under <strong>Questions</strong> on the presenter screen.
           </li>
         </ol>
-        <p>The free host may take about a minute to wake up on the first visit.</p>
+        <p>The site may take about a minute to wake up on the first visit.</p>
       </section>
 
       <section className="space-y-3">

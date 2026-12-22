@@ -16,6 +16,8 @@ const envSchema = z
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
     PUBLIC_BASE_URL: z.url().default("http://localhost:5173"),
     MOCK_SIGN_SPEAK: flag(true),
+    /** Where talks are saved. On Render, a persistent disk's mount path (e.g. /var/data). */
+    DATA_DIR: z.string().optional(),
     PRESENTER_PASSCODE: z.string().default("change-me"),
     ADMIN_PASSCODE: z.string().default("change-me-too"),
     SIGN_SPEAK_API_KEY: z.string().optional(),

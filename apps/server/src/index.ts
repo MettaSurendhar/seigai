@@ -22,7 +22,9 @@ async function main(): Promise<void> {
   dotenv.config({ path: path.join(repoRoot, ".env"), quiet: true });
   const config = parseConfig(process.env);
 
-  const store = new JsonStore(path.join(serverRoot, "data", "presentations"));
+  const dataDir = config.DATA_DIR ? path.resolve(config.DATA_DIR) : path.join(serverRoot, "data");
+  const store = new JsonStore(path.join(dataDir, "presentations"));
+  logger.info(`Saving talks in ${dataDir}`);
   await seedDemo(store);
 
   const signSpeak = createSignSpeakServices(config);

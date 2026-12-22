@@ -19,15 +19,15 @@ the room hears, fix it before it is spoken, and read audience questions as live 
 hearing audiences get a clear voice and captions on their own phones.
 
 ## What is new (max 1,000 characters)
-Everything was built during the hackathon, Dec 16–31, 2026: the Rehearse page (PDF slides, script,
-glossary, takes, corrections that train a personal dictionary), the context fixer (dictionary,
-fuzzy glossary/slide matching, fingerspelling joins, optional guarded Claude Haiku pass that may
-only fix spelling, casing and punctuation), the Live page (camera, signing indicator, live strip
-with every fix visible, send delay, drop, instant Hold voice for all devices, slide control, QR
-room code, keyboard shortcuts), the voice queue that keeps lines in order and hides speech
-latency, the audience page (tap to join, voice, large captions, slide sync), raise-hand questions
-with one asker at a time and live captions to the presenter, transcript export, and a full mock
-mode with recorded event replays so it runs without using API minutes.
+Everything was built during the hackathon, Dec 16–31, 2026: Rehearse (PDF slides, glossary, takes,
+corrections that train a personal dictionary); a context fixer (dictionary, fuzzy matching to slide
+terms, fingerspelling joins, optional guarded Claude Haiku pass that may only fix spelling, casing
+and punctuation); a live console (signing indicator, every fix visible, send delay and Drop, instant
+Hold for all devices, slides, questions); two ways to listen: Room speakers (the presenter's device
+voices the room, with a visible level meter and a projector caption screen) or Personal devices
+(phones with earbuds); a voice queue that keeps lines in order; raise-hand questions captioned to
+the presenter; light and dark plum design for phones to laptops; and a mock mode that replays
+recorded events so it runs without API minutes.
 
 ## How Sign-Speak is integrated (max 1,000 characters)
 Real-time WebRTC sign recognition: our server mints one-call client secrets

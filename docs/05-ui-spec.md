@@ -1,5 +1,20 @@
 # 05 — UI spec
 
+## Design system as built (Dec 23, 2026)
+
+- **Palette**: a 12-step plum scale per mode (1–2 backgrounds, 3–5 fills, 6–8 borders, 9–10 brand,
+  11–12 text) in `apps/web/src/index.css`. Dark mode uses a deeper button plum (#6B3A98 → #5A2F83)
+  so primary actions never glare. Status: Live = plum pill with a pulsing dot; Signing = lilac pill
+  with animated bars; Hold = honey-gold frame and "Resume voice"; errors = muted rose. No red or
+  green; every state also has text and an icon.
+- **Type**: Atkinson Hyperlegible Next (self-hosted), body 17 px, live line 22–27 px, captions 25 px+.
+- **Theme**: light or dark per device (sun/moon in every top bar; in Settings on phones), applied
+  before first paint.
+- **Layouts**: Live = camera and composer | transcript and questions rail (stacks on phones);
+  Rehearse = slides rail | take | tabs (slides become a strip on tablets and phones); Talks = table on
+  wide screens, cards on phones. Checked at 390, 820 and 1440 px with no horizontal scrolling.
+- The approved mockup is `design/ui-options.html` (not committed).
+
 ## Global design rules
 
 - Visual-first: the presenter is Deaf, so **no information may be sound-only** on presenter

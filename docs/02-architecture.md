@@ -208,6 +208,22 @@ All payloads validated with zod on receipt. Namespaces: one default namespace, r
 `/api/realtime/secret` rules: presenter secrets require the passcode; question secrets require an
 active `hand:granted` for that socket in that room. Rate-limit both (e.g. 10/min per IP).
 
+## Additions (Dec 23, 2026)
+
+- `RoomState` has `audienceMode: "room" | "personal"` and `startedAt`.
+- Presenter → server: `room:mode { mode }`; `room-question:delta` / `room-question:done
+  { questionId, text }` (questions heard by the room microphone; asker shown as "Room microphone").
+- In room mode the server also sends `voice:play` to the presenter's socket, so the presenter's
+  device plays the voice; `voice:stop` goes to presenter and audience. Audience devices ignore
+  `voice:play` while the room is in room mode (captions only).
+- `POST /api/realtime/secret` with `purpose: "question"` is also allowed for a presenter passcode
+  (room microphone); audience askers still need the turn.
+- `GET /api/me` → `{ role: "admin" | "presenter" }` for the Admin badge.
+- Web routes: `/r/:code/screen` is the projector caption screen (no sound).
+- `DATA_DIR` sets where talks are saved (default `apps/server/data`); on Render it is a
+  persistent disk at `/var/data`. The demo seed adds illustrated slides to a demo that has none,
+  without touching its rules.
+
 ## Deployment
 
 - One Render (or Railway) web service: `npm run build` then `npm start`. Node 20.

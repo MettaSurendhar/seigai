@@ -34,6 +34,23 @@ No accounts. A presenter creates a presentation and gets a room code + QR link f
 For the hackathon, protect presenter pages with a simple shared passcode (`PRESENTER_PASSCODE`)
 so judges and strangers cannot burn API minutes.
 
+## As built (Dec 23, 2026)
+
+Changes from the original plan below, after testing the UI:
+- **Before live** screen: the presenter first chooses how the audience listens.
+  **Room speakers** (the presenter's device plays the voice through the venue's speakers; output
+  device picker, test sound with a visible level meter, optional projector caption screen at
+  `/r/:code/screen`, questions captioned from the room microphone, optional QR for phones) or
+  **Personal devices** (each person listens on their own phone with earbuds). It can be changed
+  during the talk. In room-speakers mode phones show captions only, to avoid echo.
+- **Live page**: a transcript panel beside the camera (speaking now, up next with Drop and a
+  countdown, earlier lines) replaces the horizontal strip; Transcript and Questions are tabs; send
+  delay, hold behaviour, listening mode and transcript download moved into a settings sheet.
+- **Rehearse**: slides rail (own scroll) | camera, take and result | tabs Terms, Learned, Voice.
+- **Talks**: delete a talk (with confirmation); an Admin badge shows when the admin passcode is used.
+- **Design**: plum palette in light and dark, Atkinson Hyperlegible Next, status shown with text,
+  icon and motion (no red/green), responsive from 360 px phones to laptops.
+
 ## Pages
 
 ### Presenter

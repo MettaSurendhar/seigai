@@ -54,7 +54,7 @@ describe("HTTP API", () => {
       {
         id: "demo-talk",
         title: "Demo talk",
-        slideCount: 4,
+        slideCount: 6,
         dictionarySize: 1,
         updatedAt: "2026-12-22T00:00:00.000Z",
       },

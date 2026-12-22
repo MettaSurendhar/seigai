@@ -7,11 +7,18 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
+    # Talks, slides and learned rules live here. Without a disk they are lost on every restart.
+    disk:
+      name: signstage-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "20"
       - key: NODE_ENV
         value: production
+      - key: DATA_DIR
+        value: /var/data
       - key: MOCK_SIGN_SPEAK
         value: "false"
       - key: PUBLIC_BASE_URL
