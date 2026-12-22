@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AudienceMode, HoldMode, Line, Question, RoomState } from "@signstage/shared";
 import { passcode } from "../api";
 import { createSocket, type SignStageSocket } from "../socket";
+import { track } from "../analytics";
 
 const roomKey = (presentationId: string) => `signstage.room.${presentationId}`;
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -28,7 +29,7 @@ export function useLiveRoom(presentationId: string) {
     socketRef.current = socket;
     const join = () => {
       const code = sessionStorage.getItem(roomKey(presentationId)) ?? undefined;
-      socket.emit("presenter:join", { roomCode: code, presentationId, passcode: passcode.get() ?? "" }, (res) => {
+      socket.emit("presenter:join", { roomCode: code, presentationId, passcode: passcode.get() ?? undefined }, (res) => {
         if (!res.ok) return setError(res.error);
         setError(undefined);
         sessionStorage.setItem(roomKey(presentationId), res.roomCode);
@@ -63,9 +64,13 @@ export function useLiveRoom(presentationId: string) {
     sendLine: useCallback((id: string, rawText: string, slideIndex: number, confidence?: number) => {
       socketRef.current?.emit("line:final", { id, rawText, slideIndex, confidence });
     }, []),
-    drop: (id: string) => socketRef.current?.emit("line:drop", { id }),
+    drop: (id: string) => {
+      track("drop");
+      socketRef.current?.emit("line:drop", { id });
+    },
     setHold: (hold: boolean, mode: HoldMode = holdMode) => {
       setHoldMode(mode);
+      track("hold", { on: hold });
       // Show it at once; the server confirms with room:state.
       setState((s) => (s ? { ...s, hold } : s));
       socketRef.current?.emit("voice:hold", { hold, mode });
@@ -76,6 +81,7 @@ export function useLiveRoom(presentationId: string) {
     },
     setSlide: (index: number) => socketRef.current?.emit("slide:set", { index }),
     end: () => {
+      track("live_end", { lines: lines.length });
       socketRef.current?.emit("session:end", {});
       sessionStorage.removeItem(roomKey(presentationId));
     },
@@ -88,12 +94,15 @@ export function useLiveRoom(presentationId: string) {
     clearError: () => setError(undefined),
     setMode: (mode: AudienceMode) => {
       wantedMode.current = mode;
+      track("listen_mode", { mode });
       setPendingMode(mode);
       setState((s) => (s ? { ...s, audienceMode: mode } : s));
       if (socketRef.current?.connected) socketRef.current.emit("room:mode", { mode });
     },
-    roomQuestion: (questionId: string, text: string, done: boolean) =>
-      socketRef.current?.emit(done ? "room-question:done" : "room-question:delta", { questionId, text }),
+    roomQuestion: (questionId: string, text: string, done: boolean) => {
+      if (done) track("room_question");
+      socketRef.current?.emit(done ? "room-question:done" : "room-question:delta", { questionId, text });
+    },
   };
 
   return { roomCode, state, pendingMode, lines, questions, stats, sendDelayMs, holdMode, connected, error, socket: socketRef, ...actions };

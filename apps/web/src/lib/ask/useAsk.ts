@@ -6,6 +6,7 @@ import { SignSpeakWebRtc } from "../signspeakRealtime";
 import type { SignStageSocket } from "../socket";
 import { AskText } from "./askText";
 import { WebSpeech, webSpeechAvailable } from "./webSpeech";
+import { track } from "../analytics";
 
 export type AskPhase = "idle" | "raised" | "connecting" | "ready" | "talking" | "sending" | "sent";
 /** How the question is captured: Sign-Speak ASR, browser captions, typing, or the mock. */
@@ -145,6 +146,7 @@ export function useAsk(socketRef: RefObject<SignStageSocket | null>, roomCode: s
     }
     await stopCapture();
     socket()?.emit("question:done", { questionId: questionId.current, text: final });
+    track("question_sent", { method });
     setText(final);
     setPhase("sent");
     setTimeout(() => setPhase((p) => (p === "sent" ? "idle" : p)), 4000);
@@ -164,6 +166,7 @@ export function useAsk(socketRef: RefObject<SignStageSocket | null>, roomCode: s
       setError("");
       setPosition(undefined);
       setPhase("raised");
+      track("raise_hand");
       socket()?.emit("hand:raise", {});
     },
     lower: () => {

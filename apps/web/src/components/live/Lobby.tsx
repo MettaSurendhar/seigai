@@ -6,6 +6,7 @@ import { CopyButton } from "../ui/CopyButton";
 import { Icon, type IconName } from "../ui/Icon";
 import { QrCode } from "../ui/QrCode";
 import { UsageMeter } from "../UsageMeter";
+import { track } from "../../lib/analytics";
 
 export type RoomOptions = { captionScreen: boolean; roomQuestions: boolean; shareQr: boolean };
 
@@ -111,7 +112,7 @@ export function Lobby({ presentation, roomCode, listeners, mode, onMode, speaker
             </select>
             {!speaker.outputSupported && <p className="mt-2 text-sm text-muted">This browser uses the system output. Choose the speakers in your computer's sound settings.</p>}
             <div className="mt-3.5 flex items-center gap-3.5">
-              <button type="button" className="btn" onClick={() => void speaker.test()}><Icon name="vol" />Play test sound</button>
+              <button type="button" className="btn" onClick={() => { track("test_sound"); void speaker.test(); }}><Icon name="vol" />Play test sound</button>
               <div role="meter" aria-label="Output level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)} className="h-3 flex-1 overflow-hidden rounded-full bg-plum-3">
                 <div className="h-full bg-gradient-to-r from-plum-7 to-plum-9 transition-[width] duration-75" style={{ width: `${level * 100}%` }} />
               </div>

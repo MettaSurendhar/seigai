@@ -9,11 +9,14 @@ import {
   type PresentationSummary,
   type RealtimeSecretRequest,
   type RealtimeSecretResponse,
+  type UsageReport,
   type UsageSummary,
 } from "@signstage/shared";
+import { visitorId } from "./visitor";
 
 const PASSCODE_KEY = "signstage.passcode";
 
+/** Optional team passcode (admin). Everyone else uses the app with an anonymous device id. */
 export const passcode = {
   get: () => sessionStorage.getItem(PASSCODE_KEY),
   set: (value: string) => sessionStorage.setItem(PASSCODE_KEY, value),
@@ -32,14 +35,27 @@ export class ApiError extends Error {
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
-  /** Defaults to the passcode saved for this tab. */
+  /** Defaults to the passcode saved for this tab, if any. */
   passcode?: string | null;
   /** Return the response as a Blob (audio). */
   blob?: boolean;
 };
 
 export async function request(url: string, options: RequestOptions = {}): Promise<unknown> {
-  const headers: Record<string, string> = {};
+  try {
+    return await send(url, options);
+  } catch (e) {
+    // A saved passcode that the server no longer accepts: forget it and carry on without it.
+    if (e instanceof ApiError && e.code === "invalid_passcode" && options.passcode === undefined && passcode.get()) {
+      passcode.clear();
+      return send(url, options);
+    }
+    throw e;
+  }
+}
+
+async function send(url: string, options: RequestOptions): Promise<unknown> {
+  const headers: Record<string, string> = { "x-visitor-id": visitorId() };
   // Encoded because HTTP headers cannot carry every character.
   const code = options.passcode === undefined ? passcode.get() : options.passcode;
   if (code) headers["x-presenter-passcode"] = encodeURIComponent(code);
@@ -69,17 +85,14 @@ export async function getHealth(): Promise<Health> {
   return healthSchema.parse(await request("/api/health", { passcode: null }));
 }
 
-export async function listPresentations(
-  code: string | null = passcode.get(),
-): Promise<PresentationSummary[]> {
-  const body = await request("/api/presentations", { passcode: code });
-  return presentationSummarySchema.array().parse(body);
+export async function listPresentations(): Promise<PresentationSummary[]> {
+  return presentationSummarySchema.array().parse(await request("/api/presentations"));
 }
 
 export async function mintRealtimeSecret(
   body: RealtimeSecretRequest,
 ): Promise<RealtimeSecretResponse> {
-  const res = await request("/api/realtime/secret", { method: "POST", body, passcode: passcode.get() });
+  const res = await request("/api/realtime/secret", { method: "POST", body });
   return realtimeSecretResponseSchema.parse(res);
 }
 
@@ -88,5 +101,24 @@ export async function getMe(): Promise<Me> {
 }
 
 export async function getUsage(): Promise<UsageSummary> {
-  return usageSummarySchema.parse(await request("/api/usage", { passcode: passcode.get() }));
+  return usageSummarySchema.parse(await request("/api/usage"));
+}
+
+/** Checks a team passcode and keeps it for this tab when it is right. */
+export async function signInWithPasscode(code: string): Promise<Me> {
+  const me = meSchema.parse(await request("/api/me", { passcode: code }));
+  if (me.role !== "visitor") passcode.set(code);
+  return me;
+}
+
+export type UsagePeriod = "7" | "30" | "all";
+
+/** Admin only: the anonymous usage summary for /usage. */
+export async function getUsageReport(days: UsagePeriod): Promise<UsageReport> {
+  return (await request(`/api/analytics/summary?days=${days}`)) as UsageReport;
+}
+
+/** Admin only: every usage event as a CSV file. */
+export async function downloadUsageCsv(days: UsagePeriod): Promise<Blob> {
+  return (await request(`/api/analytics/events.csv?days=${days}`, { blob: true })) as Blob;
 }

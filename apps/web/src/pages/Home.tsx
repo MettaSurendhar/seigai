@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { PresentationSummary } from "@signstage/shared";
 import { NewPresentation } from "../components/NewPresentation";
-import type { GateContext } from "../components/PasscodeGate";
 import { PrivacyNote } from "../components/PrivacyNote";
 import { ConfirmDialog } from "../components/talks/ConfirmDialog";
 import { TalkActions } from "../components/talks/TalkActions";
 import { AppBar } from "../components/ui/AppBar";
 import { SessionBadges } from "../components/ui/Badges";
 import { Icon } from "../components/ui/Icon";
-import { ApiError, listPresentations } from "../lib/api";
+import { track } from "../lib/analytics";
+import { ApiError, listPresentations, passcode } from "../lib/api";
 import { deletePresentation } from "../lib/presentationApi";
 import { useTitle } from "../lib/useTitle";
 
@@ -21,11 +21,18 @@ const edited = (iso: string) => {
 
 export function Home() {
   useTitle("Talks");
-  const { lock } = useOutletContext<GateContext>();
   const [talks, setTalks] = useState<PresentationSummary[]>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [deleting, setDeleting] = useState<PresentationSummary>();
+  const [team, setTeam] = useState(() => passcode.get() !== null);
+
+  function signOut() {
+    passcode.clear();
+    setTeam(false);
+    setTalks(undefined);
+    setAttempt((n) => n + 1);
+  }
 
   useEffect(() => {
     let current = true;
@@ -33,14 +40,12 @@ export function Home() {
       (list) => current && setTalks(list),
       (e: unknown) => {
         if (!current) return;
-        if (e instanceof ApiError && e.code === "invalid_passcode") lock(e.message);
-        else setError(e instanceof ApiError ? e.message : "Something went wrong. Try again.");
+        setError(e instanceof ApiError ? e.message : "Something went wrong. Try again.");
       },
     );
     return () => {
       current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]);
 
   async function remove(talk: PresentationSummary) {
@@ -48,6 +53,7 @@ export function Home() {
     try {
       await deletePresentation(talk.id);
       setTalks((old) => old?.filter((t) => t.id !== talk.id));
+      track("talk_deleted");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Not deleted. Try again.");
     }
@@ -57,10 +63,13 @@ export function Home() {
     <div className="page-glow min-h-dvh">
       <AppBar>
         <SessionBadges />
+        {team && <Link to="/usage" className="btn btn-ghost">Usage</Link>}
         <Link to="/about" className="btn btn-ghost max-sm:hidden">About</Link>
-        <button type="button" className="btn btn-ghost btn-icon" aria-label="Sign out" title="Sign out" onClick={() => lock("Signed out.")}>
-          <Icon name="logout" />
-        </button>
+        {team && (
+          <button type="button" className="btn btn-ghost btn-icon" aria-label="Sign out of the team passcode" title="Sign out of the team passcode" onClick={signOut}>
+            <Icon name="logout" />
+          </button>
+        )}
       </AppBar>
       <main id="main" className="mx-auto max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10">
         <PrivacyNote />

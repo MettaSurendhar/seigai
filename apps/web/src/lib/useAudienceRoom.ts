@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoomState } from "@signstage/shared";
 import { AudioPlayer, type PlayerState } from "./audioPlayer";
 import { createSocket, type SignStageSocket } from "./socket";
+import { setUsageRole, track } from "./analytics";
 
 export type Caption = { lineId: string; text: string };
 type Phase = "join" | "joining" | "joined";
@@ -21,6 +22,7 @@ export function useAudienceRoom(roomCode: string) {
   const playerRef = useRef<AudioPlayer | null>(null);
   const joinInfo = useRef<{ nickname?: string; roomDevice: boolean }>({ roomDevice: false });
   const onState = useRef<((s: RoomState) => void) | null>(null);
+  const joinTracked = useRef(false);
 
   const addCaption = (c: Caption) =>
     setCaptions((old) => (old.some((o) => o.lineId === c.lineId) ? old : [...old.slice(-(MAX_CAPTIONS - 1)), c]));
@@ -36,6 +38,11 @@ export function useAudienceRoom(roomCode: string) {
           }
           setState(res.state);
           onState.current?.(res.state);
+          if (!joinTracked.current) {
+            joinTracked.current = true;
+            setUsageRole("audience");
+            track(joinInfo.current.nickname === "Caption screen" ? "caption_screen_open" : "audience_join", { mode: res.state.audienceMode });
+          }
           if (playerRef.current) playerRef.current.rate = res.state.rate;
           setSlide({ index: res.state.slideIndex, url: `/api/rooms/${res.roomCode}/slides/${res.state.slideIndex}` });
           // After a reconnect, show what was missed as captions; never replay old audio.

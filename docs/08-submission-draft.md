@@ -41,11 +41,11 @@ go to /feedback with the segment id. /usage drives a quota guard and usage meter
 never reaches the browser.
 
 ## Technical verification
-Repository: [link]. Run `npm install`, `npm test` (169 Vitest tests) and `npm run dev` in mock
+Repository: [link]. Run `npm install`, `npm test` (188 Vitest tests) and `npm run dev` in mock
 mode; `/about` on the live site walks through a two-tab test.
 
 ## Prototype link and judge access
-[https://your-app.onrender.com] — judge passcode: [set PRESENTER_PASSCODE on Render]. Two-tab
+[https://your-app.onrender.com]. No sign-in needed. Two-tab
 test instructions are at `/about`. Live through Jan 5, 2027.
 
 ## Product feedback notes (keep adding while testing)
@@ -65,7 +65,7 @@ test instructions are at `/about`. Live through Jan 5, 2027.
    - Live page with a phone as audience: 2-minute talk, delay ≤ 4 s, Hold silences the phone.
    - A spoken question from a phone appears with punctuation.
    - `docs/07` manual checklist (Chrome, iPhone Safari, Android Chrome).
-2. **Deploy**: create the Render service from `render.yaml`; set `PRESENTER_PASSCODE`,
+2. **Deploy**: create the Render service from `render.yaml`; set
    `ADMIN_PASSCODE`, `SIGN_SPEAK_API_KEY`, `PUBLIC_BASE_URL` (and `ANTHROPIC_API_KEY` +
    `CONTEXT_LLM_ENABLED=true` only if you want the AI fixer). Open `/about` from a fresh device.
 3. **Demo video** (≤ 3 min, consenting people only, no copyrighted music): script in `docs/07`.

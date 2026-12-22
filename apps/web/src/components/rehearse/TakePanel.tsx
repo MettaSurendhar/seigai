@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { DictionaryEntry, Presentation } from "@signstage/shared";
 import { useTake, type Take, type TakePhase } from "../../lib/realtime/useTake";
 import { Icon } from "../ui/Icon";
 import { TakeResult } from "./TakeResult";
+import { track } from "../../lib/analytics";
 
 const PHASE: Record<TakePhase, string> = {
   idle: "Camera ready",
@@ -23,7 +24,11 @@ export function TakePanel({ presentation, slideIndex, mock, onDictionary }: Prop
   const take = useTake((t) => setTakes((old) => [t, ...old]));
   const video = useRef<HTMLVideoElement>(null);
   const busy = take.phase !== "idle";
-  const { start, stop } = take;
+  const { start: startTake, stop } = take;
+  const start = useCallback((slide: number) => {
+    track("rehearse_take");
+    return startTake(slide);
+  }, [startTake]);
 
   useEffect(() => {
     if (video.current) video.current.srcObject = take.stream;
@@ -44,6 +49,7 @@ export function TakePanel({ presentation, slideIndex, mock, onDictionary }: Prop
     e.preventDefault();
     if (!typed.trim()) return;
     take.typed(typed.trim(), slideIndex);
+    track("rehearse_take", { typed: true });
     setTyped("");
   }
 

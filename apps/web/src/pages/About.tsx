@@ -22,8 +22,8 @@ export function About() {
         <h2 className="text-2xl font-bold">Try it in about 5 minutes</h2>
         <ol className="list-decimal space-y-2 pl-6">
           <li>
-            Open <Link to="/" className="font-semibold text-plum-11 underline underline-offset-4">Talks</Link> and enter the
-            judge passcode from the submission form.
+            Open <Link to="/" className="font-semibold text-plum-11 underline underline-offset-4">Talks</Link>. No sign-in:
+            you get your own copy of &quot;Demo talk&quot; on this device.
           </li>
           <li>
             Choose <strong>Rehearse</strong> on &quot;Demo talk&quot;. Correct a take (&quot;cafka&quot; becomes &quot;Kafka&quot;) and
@@ -63,6 +63,12 @@ export function About() {
         <p>
           The presenter&apos;s camera video goes only to Sign-Speak for recognition; SignStage does not store video. An
           audience member&apos;s voice is only used to caption their question and is not recorded or stored.
+        </p>
+        <p>
+          There are no accounts. Each browser gets a random device id, so your talks stay separate from other people&apos;s.
+          SignStage counts which features are used, with the device type, operating system, browser, screen size, language
+          and time zone, to show how the app is used. It does not store names, IP addresses, transcripts, audio or video,
+          and it counts nothing when the browser sends Do Not Track or Global Privacy Control.
         </p>
       </section>
 

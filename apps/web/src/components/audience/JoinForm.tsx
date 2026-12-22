@@ -24,7 +24,7 @@ export function JoinForm({ roomCode, joining, error, onJoin }: Props) {
           </div>
           <button type="submit" disabled={joining} className="btn btn-primary btn-lg w-full"><Icon name="vol" />{joining ? "Joining…" : "Join and turn on sound"}</button>
           {error && <p role="alert" className="flex items-center gap-2 font-semibold text-danger"><Icon name="alert" />{error}</p>}
-          <p className="flex gap-2 rounded-[10px] bg-plum-2 p-3 text-sm text-muted"><Icon name="info" className="mt-0.5 text-plum-9" />Your voice is only used to caption your question. Nothing is recorded or stored.</p>
+          <p className="flex gap-2 rounded-[10px] bg-plum-2 p-3 text-sm text-muted"><Icon name="info" className="mt-0.5 text-plum-9" />Your voice is only used to caption your question and is never stored. SignStage counts joins anonymously.</p>
         </form>
       </main>
     </div>

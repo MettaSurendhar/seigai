@@ -60,7 +60,8 @@ cp .env.example .env        # keep MOCK_SIGN_SPEAK=true to use no API minutes
 npm run dev                 # server on :8787, web on http://localhost:5173
 ```
 
-Open http://localhost:5173 and enter `PRESENTER_PASSCODE` from `.env`. To try the audience page
+Open http://localhost:5173. There is no sign-in: each browser gets an anonymous device id and its
+own copy of "Demo talk". To try the audience page
 on a phone on the same Wi-Fi, run `LAN=1 npm run dev` and open the presenter page with the
 computer's network address (for example `http://192.168.0.10:5173`), so the room link and QR code
 point to an address the phone can reach. Phones need HTTPS for the microphone, so questions are
@@ -74,7 +75,7 @@ Other commands: `npm test` (Vitest, all workspaces), `npm run typecheck`, `npm r
 ## Deploy
 
 `render.yaml` describes one Render web service (HTTPS is required for camera and microphone).
-Set `PRESENTER_PASSCODE`, `ADMIN_PASSCODE` (both must differ from the defaults in production),
+Set `ADMIN_PASSCODE` (must differ from the default in production),
 `SIGN_SPEAK_API_KEY` and `PUBLIC_BASE_URL` in the Render dashboard. The blueprint attaches a
 1 GB persistent disk at `/var/data` (`DATA_DIR`), so talks, slides and learned rules survive
 restarts and redeploys; Render's own file system is wiped on each deploy. A "Demo talk" with an
@@ -87,3 +88,19 @@ Live sessions hang up after `MAX_SESSION_SECONDS` (600), after a minute with no 
 fatal error and when the page closes. New sessions are refused when fewer than
 `QUOTA_RESERVE_SECONDS` remain, unless the admin passcode is used. Failed Sign-Speak calls are
 shown with their error code and never retried more than once.
+
+Because anyone can open the app, real mode also limits each device per day (UTC): live sessions
+of at most `VISITOR_SESSION_SECONDS` (180), `VISITOR_SESSIONS_PER_DAY` (5) sessions,
+`VISITOR_QUESTIONS_PER_DAY` (10) questions and `VISITOR_PREVIEWS_PER_DAY` (20) voice previews,
+plus `ALL_VISITORS_SESSIONS_PER_DAY` (60) sessions across all devices. A device sees only the talks
+it created. The admin passcode is exempt.
+
+## Usage page
+
+`/usage` (admin passcode) shows how many devices used SignStage, presenters and audience, live
+sessions, lines spoken and questions, active devices per day, which features were used, and the
+device type, operating system and browser mix, with a CSV export of every event. Events are
+anonymous: a random device id, the feature, and coarse device facts (type, OS, browser, screen
+size, language, time zone). No names, IP addresses, transcripts, audio or video are stored, and
+nothing is counted when the browser sends Do Not Track or Global Privacy Control. Logs are daily
+JSON Lines files in `DATA_DIR/usage`.

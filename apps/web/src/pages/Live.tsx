@@ -16,6 +16,7 @@ import { useRoomMic } from "../lib/live/useRoomMic";
 import { useRoomSpeaker } from "../lib/live/useRoomSpeaker";
 import { usePresentation } from "../lib/usePresentation";
 import { useTitle } from "../lib/useTitle";
+import { track } from "../lib/analytics";
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable);
 const OPTIONS_KEY = "signstage.roomOptions";
@@ -65,6 +66,7 @@ export function Live() {
     sessionStorage.setItem(liveKey, String(since));
     setLiveSince(since);
     void recognition.start();
+    track("live_start", { mode: room.state?.audienceMode ?? "personal" });
   }
 
   const keys = useRef({ room, recognition, hold, setSlide, slideIndex });
@@ -99,8 +101,14 @@ export function Live() {
   const ended = room.state?.status === "ended";
   const slug = presentation.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase();
   const downloads = {
-    text: () => download(`${slug}-transcript.txt`, transcriptText(presentation.title, room.lines, room.questions), "text/plain"),
-    vtt: () => download(`${slug}-captions.vtt`, transcriptVtt(room.lines), "text/vtt"),
+    text: () => {
+      track("transcript_download", { format: "text" });
+      download(`${slug}-transcript.txt`, transcriptText(presentation.title, room.lines, room.questions), "text/plain");
+    },
+    vtt: () => {
+      track("transcript_download", { format: "vtt" });
+      download(`${slug}-captions.vtt`, transcriptVtt(room.lines), "text/vtt");
+    },
   };
   const errors = (
     <>
@@ -153,6 +161,7 @@ export function Live() {
     e.preventDefault();
     if (!typed.trim()) return;
     room.sendLine(`typed-${crypto.randomUUID()}`, typed.trim(), slideIndex);
+    track("typed_line");
     setTyped("");
   }
 

@@ -218,7 +218,18 @@ active `hand:granted` for that socket in that room. Rate-limit both (e.g. 10/min
   `voice:play` while the room is in room mode (captions only).
 - `POST /api/realtime/secret` with `purpose: "question"` is also allowed for a presenter passcode
   (room microphone); audience askers still need the turn.
-- `GET /api/me` → `{ role: "admin" | "presenter" }` for the Admin badge.
+- `GET /api/me` → `{ role: "admin" | "presenter" | "visitor" }` for the Admin badge.
+- **Open access (no sign-in).** The browser makes a random device id (localStorage) and sends it
+  as `x-visitor-id` and in the Socket.IO handshake (`auth.visitorId`). A talk a visitor creates
+  gets `ownerId`; each device sees only its own talks and gets its own copy of "Demo talk"
+  (`copiedFrom: "demo-talk"`). The admin passcode sees everything and has no limits; the optional
+  presenter passcode edits talks with no owner. In real mode `limits/dailyLimits.ts` caps each
+  device's sessions, questions and voice previews per UTC day, plus a cap across all devices.
+- **Usage log.** `POST /api/usage-events` takes batches of anonymous feature events from
+  `lib/analytics.ts`; the server adds coarse device facts parsed from the User-Agent and also
+  records its own events (room opened, line voiced, question received, Sign-Speak session, limit
+  reached). Daily JSON Lines files in `DATA_DIR/usage`. `GET /api/analytics/summary?days=` and
+  `/api/analytics/events.csv` are admin-only and feed the `/usage` page. No names or IP addresses.
 - Web routes: `/r/:code/screen` is the projector caption screen (no sound).
 - `DATA_DIR` sets where talks are saved (default `apps/server/data`); on Render it is a
   persistent disk at `/var/data`. The demo seed adds illustrated slides to a demo that has none,

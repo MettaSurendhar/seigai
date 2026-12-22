@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { copyText } from "../../lib/clipboard";
 import { Icon } from "./Icon";
+import { track } from "../../lib/analytics";
 
 type Status = "idle" | "copied" | "failed";
 
@@ -12,6 +13,7 @@ export function CopyButton({ text, label = "Copy link", selectOnFail }: { text: 
 
   async function copy(e: React.MouseEvent<HTMLButtonElement>) {
     const ok = await copyText(text, e.currentTarget);
+    track("copy_link", { ok });
     setStatus(ok ? "copied" : "failed");
     if (!ok) selectOnFail?.();
     clearTimeout(timer.current);
