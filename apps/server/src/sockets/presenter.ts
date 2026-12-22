@@ -31,11 +31,14 @@ function queueDeps(ctx: SocketContext, code: string): VoiceQueueDeps {
     onLine: (line) => io.to(presenterChannel(code)).emit("line:update", line),
     onPlay: (line, mp3) => {
       const audioUrl = `/api/audio/${audio.put(mp3)}`;
-      io.to(audienceChannel(code)).emit("voice:play", { lineId: line.id, text: line.text, audioUrl, mime: "audio/mpeg" });
+      const play = { lineId: line.id, text: line.text, audioUrl, mime: "audio/mpeg" as const };
+      io.to(audienceChannel(code)).emit("voice:play", play);
+      // Room speakers: the presenter's device is the one that plays to the venue.
+      if (room()?.audienceMode === "room") io.to(presenterChannel(code)).emit("voice:play", play);
       io.to(audienceChannel(code)).emit("caption", { lineId: line.id, text: line.text });
       room()?.addCaption(line.id, line.text);
     },
-    onStop: () => io.to(audienceChannel(code)).emit("voice:stop", {}),
+    onStop: () => io.to([audienceChannel(code), presenterChannel(code)]).emit("voice:stop", {}),
     onError: (errorCode, message) => io.to(presenterChannel(code)).emit("room:error", { code: errorCode, message }),
     rate: () => room()?.presentation.voice.rate ?? 1,
   };
@@ -136,6 +139,13 @@ export function registerPresenter(ctx: SocketContext, socket: SignStageSocket): 
     ctx.io.to(audienceChannel(room.code)).emit("voice:stop", {});
     broadcastState(ctx, room);
     logger.info(`Room ${room.code} ended`);
+  });
+
+  on(socket, "room:mode", presenterToServer["room:mode"], ({ mode }) => {
+    const room = ownRoom();
+    if (!room) return;
+    room.audienceMode = mode;
+    broadcastState(ctx, room);
   });
 
   registerQuestionControls(ctx, socket, ownRoom);

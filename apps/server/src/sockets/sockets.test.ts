@@ -161,3 +161,38 @@ describe("audience questions", () => {
     expect((await answered).answered).toBe(true);
   });
 });
+
+describe("room speakers mode", () => {
+  it("plays the voice on the presenter's device and takes room-microphone questions", async () => {
+    const { base, client, next } = await start();
+    const presenter = await client();
+    const joined = (await presenter.emitWithAck("presenter:join", { presentationId: "demo-talk", passcode: "stage" })) as Extract<PresenterJoinAck, { ok: true }>;
+    expect(joined.state).toMatchObject({ audienceMode: "personal", startedAt: expect.any(Number) });
+
+    const modeState = next<{ audienceMode: string }>(presenter, "room:state", (s) => s.audienceMode === "room");
+    presenter.emit("room:mode", { mode: "room" });
+    await modeState;
+
+    const play = next<{ text: string }>(presenter, "voice:play");
+    presenter.emit("line:final", { id: "r1", rawText: "we use cafka", slideIndex: 0 });
+    expect((await play).text).toBe("we use Kafka");
+
+    const res = await fetch(`${base}/api/realtime/secret`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-presenter-passcode": "stage" },
+      body: JSON.stringify({ purpose: "question", roomCode: joined.roomCode }),
+    });
+    expect(res.status).toBe(200);
+
+    const done = next<{ text: string; askerName: string; final: boolean }>(presenter, "question:update", (q) => q.final);
+    presenter.emit("room-question:delta", { questionId: "m1", text: "what is the" });
+    presenter.emit("room-question:done", { questionId: "m1", text: "what is the latency" });
+    expect(await done).toMatchObject({ text: "What is the latency?", askerName: "Room microphone" });
+  });
+
+  it("tells the app which passcode signed in", async () => {
+    const { base } = await start();
+    const me = await fetch(`${base}/api/me`, { headers: { "x-presenter-passcode": "stage" } });
+    expect(await me.json()).toEqual({ role: "presenter" });
+  });
+});

@@ -11,6 +11,10 @@ export const roomCodeSchema = z.string().regex(/^[A-HJ-NP-Z]{4}$/);
 export const holdModeSchema = z.enum(["queue", "drop"]);
 export type HoldMode = z.infer<typeof holdModeSchema>;
 
+/** room: the presenter's device plays the voice to the venue. personal: each phone plays it. */
+export const audienceModeSchema = z.enum(["room", "personal"]);
+export type AudienceMode = z.infer<typeof audienceModeSchema>;
+
 export const presenterToServer = {
   "presenter:join": z.object({
     /** Omit to open a new room; send the old code to take it back after a reconnect. */
@@ -34,6 +38,10 @@ export const presenterToServer = {
   "hand:grant": z.object({ socketId: z.string().min(1) }),
   "hand:revoke": z.object({ socketId: z.string().min(1) }),
   "session:end": empty,
+  "room:mode": z.object({ mode: audienceModeSchema }),
+  /** A question heard by the room microphone on the presenter's device. */
+  "room-question:delta": z.object({ questionId: lineId, text }),
+  "room-question:done": z.object({ questionId: lineId, text }),
 } as const;
 
 export const audienceToServer = {
@@ -63,6 +71,9 @@ export const roomStateSchema = z.object({
   /** Speech speed the presenter chose (playbackRate). */
   rate: z.number(),
   questionsPaused: z.boolean(),
+  audienceMode: audienceModeSchema,
+  /** When the room opened (ms since epoch), for the presenter's timer. */
+  startedAt: z.number(),
 });
 export type RoomState = z.infer<typeof roomStateSchema>;
 

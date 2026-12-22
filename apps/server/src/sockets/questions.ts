@@ -1,4 +1,5 @@
-import { presenterToServer } from "@signstage/shared";
+import { presenterToServer, type Question } from "@signstage/shared";
+import { punctuate } from "../pipeline/punctuate";
 import type { Room } from "../rooms/room";
 import { emitStats, on, presenterChannel, type SignStageSocket, type SocketContext } from "./context";
 
@@ -24,6 +25,24 @@ export function registerQuestionControls(ctx: SocketContext, socket: SignStageSo
     room.questions[index] = question;
     ctx.io.to(presenterChannel(room.code)).emit("question:update", question);
   };
+
+  const roomQuestion = (questionId: string, text: string, final: boolean) => {
+    const room = ownRoom();
+    if (!room) return;
+    let question = room.questions.find((x) => x.id === questionId);
+    if (!question) {
+      question = { id: questionId, askerName: "Room microphone", text: "", final: false, tags: [], answered: false, createdAt: Date.now() } satisfies Question;
+      room.questions.push(question);
+    }
+    if (question.askerName !== "Room microphone") return;
+    question.text = final ? punctuate(text) : text.trim();
+    question.final = final;
+    ctx.io.to(presenterChannel(room.code)).emit("question:update", { ...question });
+  };
+  on(socket, "room-question:delta", presenterToServer["room-question:delta"], ({ questionId, text }) => roomQuestion(questionId, text, false));
+  on(socket, "room-question:done", presenterToServer["room-question:done"], ({ questionId, text }) => {
+    if (text.trim()) roomQuestion(questionId, text, true);
+  });
 
   on(socket, "question:answered", presenterToServer["question:answered"], ({ id }) => updateQuestion(id, { answered: true }));
   on(socket, "question:hide", presenterToServer["question:hide"], ({ id }) => updateQuestion(id, { hidden: true }));

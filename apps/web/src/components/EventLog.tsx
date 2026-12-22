@@ -6,7 +6,7 @@ const DIR_LABEL = { in: "← in", out: "→ out", local: "• app" } as const;
 export function EventLog({ log }: { log: LoggedEvent[] }) {
   if (log.length === 0) return <p>No events yet.</p>;
   return (
-    <ol className="max-h-[28rem] space-y-1 overflow-auto rounded-lg border-2 border-stone-300 p-3 font-mono text-sm dark:border-stone-700">
+    <ol className="max-h-[28rem] space-y-1 overflow-auto rounded-lg border-2 border-line p-3 font-mono text-sm ">
       {log.map(({ at, dir, event }, i) => (
         <li key={i}>
           <details>

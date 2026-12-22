@@ -6,7 +6,7 @@ import type { Config } from "./config";
 import type { LlmOptions } from "./pipeline/fixLine";
 import { sendError } from "./http";
 import { logger } from "./logger";
-import { requirePasscode } from "./middleware/passcode";
+import { requirePasscode, roleOf } from "./middleware/passcode";
 import { healthRoutes } from "./routes/health";
 import { dictionaryRoutes } from "./routes/dictionary";
 import { presentationRoutes } from "./routes/presentations";
@@ -68,6 +68,9 @@ export function createApp({ config, store, signSpeak, webDir, hub = new RoomHub(
   app.use("/api/voice", presenter, voiceRoutes(signSpeak));
   app.use("/api/realtime", realtimeRoutes({ config, signSpeak, hub }));
   app.use("/api/usage", presenter, usageRoutes(signSpeak));
+  app.get("/api/me", presenter, (_req, res) => {
+    res.json({ role: roleOf(res) });
+  });
   app.use("/api", (_req, res) => sendError(res, 404, "not_found", "No such API route."));
 
   if (webDir && existsSync(path.join(webDir, "index.html"))) {

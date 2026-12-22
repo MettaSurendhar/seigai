@@ -1,35 +1,32 @@
 import { useState, type FormEvent } from "react";
+import { Icon } from "../ui/Icon";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 type Props = { roomCode: string; joining: boolean; error: string; onJoin: (nickname: string, roomDevice: boolean) => void };
 
 export function JoinForm({ roomCode, joining, error, onJoin }: Props) {
   const [nickname, setNickname] = useState("");
-  const [roomDevice, setRoomDevice] = useState(false);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    onJoin(nickname, roomDevice);
-  }
-
+  const submit = (e: FormEvent) => { e.preventDefault(); onJoin(nickname, false); };
   return (
-    <form onSubmit={submit} className="mx-auto max-w-md space-y-5">
-      <h1 className="text-3xl font-bold">Join the talk</h1>
-      <p className="text-2xl">
-        Room <strong className="font-mono tracking-widest">{roomCode}</strong>
-      </p>
-      <div>
-        <label htmlFor="nickname" className="mb-1 block font-semibold">Your name (optional)</label>
-        <input id="nickname" maxLength={40} value={nickname} onChange={(e) => setNickname(e.target.value)} autoComplete="nickname" className="min-h-12 w-full rounded-lg border-2 border-stone-500 bg-white px-4 dark:bg-stone-900" />
-      </div>
-      <label className="flex min-h-12 items-center gap-3">
-        <input type="checkbox" checked={roomDevice} onChange={(e) => setRoomDevice(e.target.checked)} className="size-6" />
-        Use this device as the room speaker
-      </label>
-      <button type="submit" disabled={joining} className="btn btn-primary min-h-16 w-full text-xl">
-        {joining ? "Joining…" : "Join and turn on sound"}
-      </button>
-      {error && <p role="alert" className="font-semibold text-red-800 dark:text-red-300">{error}</p>}
-      <p className="text-base">Your voice is only used to caption your question. Nothing is recorded or stored.</p>
-    </form>
+    <div className="relative grid min-h-dvh place-items-center px-4 py-10" style={{ background: "radial-gradient(800px 420px at 50% -80px, var(--p4), transparent 70%), var(--bg)" }}>
+      <div className="absolute top-4 right-4"><ThemeToggle /></div>
+      <main id="main" className="w-full max-w-[420px]">
+        <div className="mb-6 flex items-center justify-center gap-2.5 text-xl font-extrabold text-heading"><span className="logo-mark"><Icon name="sign" /></span>SignStage</div>
+        <form onSubmit={submit} className="card grid gap-5 p-6 sm:p-8">
+          <div>
+            <h1 className="text-[26px] font-bold">Join the talk</h1>
+            <p className="mt-1 text-muted">Room <b className="tracking-[0.14em] text-plum-11">{roomCode}</b></p>
+          </div>
+          <div>
+            <label htmlFor="nickname" className="lbl">Your name (optional)</label>
+            <input id="nickname" maxLength={40} autoComplete="nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} className="input" />
+            <p className="mt-1.5 text-sm text-muted">Shown to the presenter if you ask a question.</p>
+          </div>
+          <button type="submit" disabled={joining} className="btn btn-primary btn-lg w-full"><Icon name="vol" />{joining ? "Joining…" : "Join and turn on sound"}</button>
+          {error && <p role="alert" className="flex items-center gap-2 font-semibold text-danger"><Icon name="alert" />{error}</p>}
+          <p className="flex gap-2 rounded-[10px] bg-plum-2 p-3 text-sm text-muted"><Icon name="info" className="mt-0.5 text-plum-9" />Your voice is only used to caption your question. Nothing is recorded or stored.</p>
+        </form>
+      </main>
+    </div>
   );
 }

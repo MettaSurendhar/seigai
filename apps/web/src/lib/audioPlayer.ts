@@ -78,6 +78,32 @@ export class AudioPlayer {
     this.notify();
   }
 
+  setRate(rate: number): void {
+    this.rate = rate;
+  }
+
+  /** The element that plays, for a level meter. */
+  get element(): AudioLike {
+    return this.audio;
+  }
+
+  /** Sends sound to a chosen output (Chrome and Edge). Returns false where unsupported. */
+  async setOutput(deviceId: string): Promise<boolean> {
+    const el = this.audio as AudioLike & { setSinkId?: (id: string) => Promise<void> };
+    if (!el.setSinkId) return false;
+    await el.setSinkId(deviceId);
+    return true;
+  }
+
+  /** Plays a one-off clip (test sound) through the same element and output. */
+  async playClip(url: string): Promise<void> {
+    this.stop();
+    this.audio.src = url;
+    this.audio.volume = this.volume;
+    this.audio.playbackRate = 1;
+    await this.audio.play();
+  }
+
   setVolume(volume: number): void {
     this.volume = volume;
     this.audio.volume = volume;

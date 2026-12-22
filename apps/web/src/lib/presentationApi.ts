@@ -26,6 +26,10 @@ export async function createPresentation(title: string): Promise<Presentation> {
   return presentationSchema.parse(await request("/api/presentations", { method: "POST", body: { title } }));
 }
 
+export async function deletePresentation(id: string): Promise<void> {
+  await request(base(id), { method: "DELETE" });
+}
+
 export async function updatePresentation(id: string, body: UpdatePresentation): Promise<Presentation> {
   return presentationSchema.parse(await request(base(id), { method: "PATCH", body }));
 }

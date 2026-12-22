@@ -2,10 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#8145B5" />
     <meta name="description" content="A live spoken voice for Deaf presenters, under their control." />
     <title>SignStage</title>
+    <script>
+      // Apply the saved light or dark choice before first paint, so pages never flash.
+      (function () {
+        try {
+          var saved = localStorage.getItem("signstage.mode");
+          var mode = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.mode = mode;
+        } catch (e) {
+          document.documentElement.dataset.mode = "light";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

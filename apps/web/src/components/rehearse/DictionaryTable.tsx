@@ -2,12 +2,14 @@ import { useState, type FormEvent } from "react";
 import type { DictionaryEntry } from "@signstage/shared";
 import { ApiError } from "../../lib/api";
 import { addDictionaryEntry, deleteDictionaryEntry, updateDictionaryEntry } from "../../lib/presentationApi";
+import { Icon } from "../ui/Icon";
 
-type Props = { presentationId: string; dictionary: DictionaryEntry[]; onChange: (dictionary: DictionaryEntry[]) => void };
+type Props = { presentationId: string; dictionary: DictionaryEntry[]; onChange: (d: DictionaryEntry[]) => void };
 
-const input = "min-h-10 w-full rounded border-2 border-stone-500 bg-white px-2 dark:bg-stone-900";
-
+/** Rules learned from corrections: heard → meant, on/off, edit, delete, and manual rules. */
 export function DictionaryTable({ presentationId, dictionary, onChange }: Props) {
+  const [editing, setEditing] = useState<string>();
+  const [adding, setAdding] = useState(false);
   const [heard, setHeard] = useState("");
   const [meant, setMeant] = useState("");
   const [error, setError] = useState("");
@@ -30,58 +32,54 @@ export function DictionaryTable({ presentationId, dictionary, onChange }: Props)
       const entry = await addDictionaryEntry(presentationId, heard, meant);
       setHeard("");
       setMeant("");
+      setAdding(false);
       return [...dictionary.filter((d) => d.heard !== entry.heard), entry];
     });
   }
 
   return (
-    <section aria-labelledby="dictionary-heading" className="space-y-3">
-      <h2 id="dictionary-heading" className="text-xl font-semibold">Dictionary</h2>
-      {dictionary.length === 0 ? (
-        <p className="text-base">No rules yet. Correct a take to teach SignStage.</p>
+    <div className="grid gap-3">
+      <p className="text-[15px] text-muted">Learned from your corrections. Live mode uses them.</p>
+      {dictionary.length === 0 && <p className="rounded-[10px] bg-plum-2 p-3.5 text-[15px] text-muted">No rules yet. Correct a take to teach SignStage.</p>}
+      <ul className="grid gap-2">
+        {dictionary.map((entry) => (
+          <li key={entry.id} className="rounded-[10px] border border-line bg-plum-2 p-3">
+            {editing === entry.id ? (
+              <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); void patch(entry, { heard: String(f.get("heard")), meant: String(f.get("meant")) }); setEditing(undefined); }}>
+                <input name="heard" defaultValue={entry.heard} aria-label="Heard" className="input h-10" />
+                <input name="meant" defaultValue={entry.meant} aria-label="Meant" className="input h-10" />
+                <div className="flex gap-2"><button type="submit" className="btn btn-sm btn-primary">Save</button><button type="button" className="btn btn-sm btn-ghost" onClick={() => setEditing(undefined)}>Cancel</button></div>
+              </form>
+            ) : (
+              <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+                  <s className="text-muted">{entry.heard}</s>
+                  <Icon name="chev-r" size={14} className="text-plum-9" />
+                  <b className="text-plum-11">{entry.meant}</b>
+                  {entry.hits > 0 && <span className="text-xs text-muted">{entry.hits}×</span>}
+                </div>
+                <button type="button" className="btn btn-ghost btn-icon h-8 w-8" aria-label={`Edit rule ${entry.heard}`} onClick={() => setEditing(entry.id)}><Icon name="edit" size={15} /></button>
+                <button type="button" className="btn btn-ghost btn-icon h-8 w-8" aria-label={`Delete rule ${entry.heard}`} onClick={() => void run(async () => { await deleteDictionaryEntry(presentationId, entry.id); return dictionary.filter((d) => d.id !== entry.id); })}>
+                  <Icon name="trash" size={15} />
+                </button>
+                <button type="button" role="switch" aria-checked={entry.enabled} aria-label={`Rule ${entry.heard} ${entry.enabled ? "on" : "off"}`} className="switch" onClick={() => void patch(entry, { enabled: !entry.enabled })} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {adding ? (
+        <form onSubmit={add} className="grid gap-2 rounded-[10px] border border-line p-3">
+          <label htmlFor="rule-heard" className="text-sm font-bold">IRIS hears</label>
+          <input id="rule-heard" required value={heard} onChange={(e) => setHeard(e.target.value)} className="input h-10" />
+          <label htmlFor="rule-meant" className="text-sm font-bold">You meant</label>
+          <input id="rule-meant" required value={meant} onChange={(e) => setMeant(e.target.value)} className="input h-10" />
+          <div className="flex gap-2"><button type="submit" className="btn btn-sm btn-primary">Add rule</button><button type="button" className="btn btn-sm btn-ghost" onClick={() => setAdding(false)}>Cancel</button></div>
+        </form>
       ) : (
-        <table className="w-full text-base">
-          <thead>
-            <tr className="text-left">
-              <th scope="col">Heard</th>
-              <th scope="col">Meant</th>
-              <th scope="col" className="px-2 text-center">Hits</th>
-              <th scope="col" className="px-2 text-center">On</th>
-              <th scope="col"><span className="sr-only">Delete</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {dictionary.map((entry) => (
-              <tr key={entry.id}>
-                <td className="pr-1">
-                  <input aria-label={`Heard for rule ${entry.heard}`} defaultValue={entry.heard} onBlur={(e) => e.target.value !== entry.heard && void patch(entry, { heard: e.target.value })} className={input} />
-                </td>
-                <td className="pr-1">
-                  <input aria-label={`Meant for rule ${entry.heard}`} defaultValue={entry.meant} onBlur={(e) => e.target.value !== entry.meant && void patch(entry, { meant: e.target.value })} className={input} />
-                </td>
-                <td className="text-center">{entry.hits}</td>
-                <td className="text-center">
-                  <input type="checkbox" aria-label={`Rule ${entry.heard} on`} checked={entry.enabled} onChange={(e) => void patch(entry, { enabled: e.target.checked })} className="size-5" />
-                </td>
-                <td>
-                  <button type="button" aria-label={`Delete rule ${entry.heard}`} className="min-h-10 px-2 font-bold" onClick={() => void run(async () => {
-                    await deleteDictionaryEntry(presentationId, entry.id);
-                    return dictionary.filter((d) => d.id !== entry.id);
-                  })}>✕</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <button type="button" className="btn" onClick={() => setAdding(true)}><Icon name="plus" />Add rule</button>
       )}
-      <form onSubmit={add} className="grid grid-cols-2 gap-2">
-        <label className="sr-only" htmlFor="rule-heard">Heard</label>
-        <input id="rule-heard" required placeholder="IRIS hears" value={heard} onChange={(e) => setHeard(e.target.value)} className={input} />
-        <label className="sr-only" htmlFor="rule-meant">Meant</label>
-        <input id="rule-meant" required placeholder="I meant" value={meant} onChange={(e) => setMeant(e.target.value)} className={input} />
-        <button type="submit" className="btn col-span-2">Add rule</button>
-      </form>
-      {error && <p role="alert" className="font-semibold text-red-800 dark:text-red-300">{error}</p>}
-    </section>
+      {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
+    </div>
   );
 }

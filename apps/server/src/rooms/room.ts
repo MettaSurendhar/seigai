@@ -1,4 +1,4 @@
-import type { HoldMode, Presentation, Question, RoomState } from "@signstage/shared";
+import type { AudienceMode, HoldMode, Presentation, Question, RoomState } from "@signstage/shared";
 import { VoiceQueue, type VoiceQueueDeps } from "../pipeline/voiceQueue";
 
 export type Listener = { nickname?: string; roomDevice: boolean };
@@ -13,6 +13,8 @@ export class Room {
   endedAt?: number;
   slideIndex = 0;
   questionsPaused = false;
+  audienceMode: AudienceMode = "personal";
+  readonly startedAt = Date.now();
   readonly listeners = new Map<string, Listener>();
   readonly captions: { lineId: string; text: string }[] = [];
   readonly questions: Question[] = [];
@@ -43,6 +45,8 @@ export class Room {
       slideCount: this.presentation.slides.length,
       rate: this.presentation.voice.rate,
       questionsPaused: this.questionsPaused,
+      audienceMode: this.audienceMode,
+      startedAt: this.startedAt,
     };
   }
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { HoldMode, Line, Question, RoomState } from "@signstage/shared";
+import type { AudienceMode, HoldMode, Line, Question, RoomState } from "@signstage/shared";
 import { passcode } from "../api";
 import { createSocket, type SignStageSocket } from "../socket";
 
@@ -18,7 +18,10 @@ export function useLiveRoom(presentationId: string) {
   const [holdMode, setHoldMode] = useState<HoldMode>("queue");
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<{ code: string; message: string }>();
+  const [pendingMode, setPendingMode] = useState<AudienceMode>();
   const socketRef = useRef<SignStageSocket | null>(null);
+  /** A listening choice made before the room finished connecting; sent once joined. */
+  const wantedMode = useRef<AudienceMode | null>(null);
 
   useEffect(() => {
     const socket = createSocket();
@@ -30,7 +33,9 @@ export function useLiveRoom(presentationId: string) {
         setError(undefined);
         sessionStorage.setItem(roomKey(presentationId), res.roomCode);
         setRoomCode(res.roomCode);
-        setState(res.state);
+        const wanted = wantedMode.current;
+        setState(wanted ? { ...res.state, audienceMode: wanted } : res.state);
+        if (wanted && wanted !== res.state.audienceMode) socket.emit("room:mode", { mode: wanted });
         setLines(res.lines);
         setQuestions(res.questions);
         setSendDelayMs(res.sendDelayMs);
@@ -81,7 +86,15 @@ export function useLiveRoom(presentationId: string) {
     },
     pauseQuestions: (paused: boolean) => socketRef.current?.emit("questions:pause", { paused }),
     clearError: () => setError(undefined),
+    setMode: (mode: AudienceMode) => {
+      wantedMode.current = mode;
+      setPendingMode(mode);
+      setState((s) => (s ? { ...s, audienceMode: mode } : s));
+      if (socketRef.current?.connected) socketRef.current.emit("room:mode", { mode });
+    },
+    roomQuestion: (questionId: string, text: string, done: boolean) =>
+      socketRef.current?.emit(done ? "room-question:done" : "room-question:delta", { questionId, text }),
   };
 
-  return { roomCode, state, lines, questions, stats, sendDelayMs, holdMode, connected, error, ...actions };
+  return { roomCode, state, pendingMode, lines, questions, stats, sendDelayMs, holdMode, connected, error, socket: socketRef, ...actions };
 }

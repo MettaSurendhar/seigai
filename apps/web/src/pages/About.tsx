@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
+import { AppBar } from "../components/ui/AppBar";
 import { useTitle } from "../lib/useTitle";
 
 /** What SignStage is and how a judge can try it with two browser tabs. */
 export function About() {
   useTitle("About");
   return (
-    <article className="max-w-3xl space-y-6 text-lg">
+    <div className="page-glow min-h-dvh">
+    <AppBar><Link to="/" className="btn btn-ghost">Talks</Link></AppBar>
+    <main id="main" className="px-4 py-10 sm:px-6">
+    <article className="mx-auto max-w-3xl space-y-6 text-lg">
       <h1 className="text-3xl font-bold">About SignStage</h1>
       <p>
         SignStage gives a Deaf presenter a live spoken voice they control. The presenter signs naturally in ASL to a camera.
@@ -18,7 +22,7 @@ export function About() {
         <h2 className="text-2xl font-bold">Try it with two tabs (about 5 minutes)</h2>
         <ol className="list-decimal space-y-2 pl-6">
           <li>
-            Open <Link to="/" className="underline">the home page</Link> and enter the judge passcode from the submission form.
+            Open <Link to="/" className="font-semibold text-plum-11 underline underline-offset-4">the home page</Link> and enter the judge passcode from the submission form.
           </li>
           <li>
             Choose <strong>Rehearse</strong> on &quot;Demo talk&quot;. Add a glossary term, correct a take (&quot;cafka&quot; →
@@ -32,7 +36,7 @@ export function About() {
           </li>
           <li>
             In the presenter tab press <strong>Start</strong> and sign to the camera (or type a line to speak). The audience
-            tab plays the voice and shows captions. Press <kbd>H</kbd> to hold the voice; press it again to resume.
+            tab plays the voice and shows captions. Press <kbd className="kbd">H</kbd> to hold the voice; press it again to resume.
           </li>
           <li>
             In the audience tab press <strong>Raise hand</strong>, ask a question, and press <strong>Send</strong>. It appears
@@ -64,10 +68,12 @@ export function About() {
         <h2 className="text-2xl font-bold">Accessibility</h2>
         <p>
           Presenter pages never rely on sound: every state has a visible label. All controls work with the keyboard
-          (press <kbd>?</kbd> on the live page for shortcuts). Captions use live regions for screen readers, text size is
+          (press <kbd className="kbd">?</kbd> on the live page for shortcuts). Captions use live regions for screen readers, text size is
           adjustable, and the app follows your light or dark setting and reduced-motion preference.
         </p>
       </section>
     </article>
+    </main>
+    </div>
   );
 }

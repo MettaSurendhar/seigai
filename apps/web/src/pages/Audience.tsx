@@ -3,95 +3,64 @@ import { useParams } from "react-router-dom";
 import { AskBar } from "../components/audience/AskBar";
 import { CaptionList } from "../components/audience/CaptionList";
 import { JoinForm } from "../components/audience/JoinForm";
+import { Icon } from "../components/ui/Icon";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { useAudienceRoom } from "../lib/useAudienceRoom";
 import { useTitle } from "../lib/useTitle";
 import { useWakeLock } from "../lib/wakeLock";
 
-const statusOf = (s: ReturnType<typeof useAudienceRoom>) => {
-  if (!s.connected) return { text: "Reconnecting…", tone: "amber" };
-  if (!s.state) return { text: "Connecting…", tone: "amber" };
-  if (s.state.status === "ended") return { text: "The talk has ended", tone: "stone" };
-  if (!s.state.presenterOnline) return { text: "Waiting for presenter", tone: "amber" };
-  if (s.state.hold) return { text: "Paused by presenter", tone: "amber" };
-  return { text: "● Live", tone: "green" };
-};
-
 export function Audience() {
   const roomCode = (useParams().roomCode ?? "").toUpperCase();
   const room = useAudienceRoom(roomCode);
-  useTitle(room.state?.title ?? "Join the talk");
-  const [captionsOn, setCaptionsOn] = useState(true);
-  const [textSize, setTextSize] = useState(26);
+  const [textSize, setTextSize] = useState(25);
   const [volume, setVolume] = useState(1);
-  const [roomDevice, setRoomDevice] = useState(false);
-  useWakeLock(roomDevice && room.phase === "joined");
+  const [awake, setAwake] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const [noSlideImage, setNoSlideImage] = useState<string>();
+  useTitle(room.state?.title ?? "Join the talk");
+  useWakeLock(awake && room.phase === "joined");
 
   if (room.phase !== "joined") {
-    return (
-      <JoinForm
-        roomCode={roomCode}
-        joining={room.phase === "joining"}
-        error={room.error}
-        onJoin={(nickname, device) => {
-          setRoomDevice(device);
-          void room.join(nickname, device);
-        }}
-      />
-    );
+    return <JoinForm roomCode={roomCode} joining={room.phase === "joining"} error={room.error} onJoin={(name) => void room.join(name, false)} />;
   }
 
-  const status = statusOf(room);
-  const toneClass = {
-    green: "border-green-800 text-green-900 dark:border-green-300 dark:text-green-200",
-    amber: "border-amber-700 text-amber-900 dark:border-amber-300 dark:text-amber-200",
-    stone: "border-stone-500",
-  }[status.tone];
+  const s = room.state;
+  const roomSpeakers = s?.audienceMode === "room";
+  const status = !room.connected ? ["Reconnecting…", "badge-hold"] : !s ? ["Connecting…", ""] : s.status === "ended" ? ["Ended", ""] : !s.presenterOnline ? ["Waiting for presenter", ""] : s.hold ? ["Paused", "badge-hold"] : ["Live", "badge-live"];
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-40">
-      <header className="space-y-3">
-        <h1 className="text-2xl font-bold">{room.state?.title}</h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <span role="status" className={`rounded-full border-2 px-3 py-1 font-semibold ${toneClass}`}>{status.text}</span>
-          {room.player.playingLineId && (
-            <span className="flex items-center gap-2 font-semibold">
-              <span aria-hidden="true" className="inline-block size-3 animate-pulse rounded-full bg-blue-700 motion-reduce:animate-none dark:bg-blue-300" />
-              Now speaking
-            </span>
-          )}
-        </div>
-        {room.player.blocked && (
-          <button type="button" className="btn btn-primary w-full" onClick={() => void room.unlock()}>
-            Tap to turn on sound
-          </button>
-        )}
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2">
-            <span className="font-semibold">Volume</span>
-            <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => {
-              setVolume(Number(e.target.value));
-              room.setVolume(Number(e.target.value));
-            }} />
-          </label>
-          <label className="flex min-h-10 items-center gap-2">
-            <input type="checkbox" checked={captionsOn} onChange={(e) => setCaptionsOn(e.target.checked)} className="size-5" />
-            Captions
-          </label>
-          <div className="flex gap-2" role="group" aria-label="Text size">
-            <button type="button" className="btn min-h-10 px-3" onClick={() => setTextSize((s) => Math.max(18, s - 4))} aria-label="Smaller text">A−</button>
-            <button type="button" className="btn min-h-10 px-3" onClick={() => setTextSize((s) => Math.min(48, s + 4))} aria-label="Larger text">A+</button>
-          </div>
-          <label className="flex min-h-10 items-center gap-2">
-            <input type="checkbox" checked={roomDevice} onChange={(e) => setRoomDevice(e.target.checked)} className="size-5" />
-            Room speaker (keep screen on)
-          </label>
-        </div>
+    <div className="flex h-dvh flex-col bg-bg">
+      <header className="flex items-center gap-2.5 border-b border-line bg-plum-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
+        <h1 className="min-w-0 flex-1 truncate text-[17px] font-bold">{s?.title}</h1>
+        <span role="status" className={`badge ${status[1]}`}>{status[1] === "badge-live" && <span className="pulse" />}{status[0]}</span>
+        <button type="button" className="btn btn-icon" aria-label="Display and sound" aria-expanded={panel} onClick={() => setPanel(!panel)}><Icon name="type" /></button>
+        <ThemeToggle className="btn btn-icon" />
       </header>
-      {room.slide?.url && (
-        <img src={room.slide.url} alt={`Current slide, ${room.slide.index + 1}`} className="w-full rounded-lg border-2 border-stone-300 dark:border-stone-700" onError={(e) => (e.currentTarget.hidden = true)} onLoad={(e) => (e.currentTarget.hidden = false)} />
+      {panel && (
+        <div className="grid gap-3 border-b border-line bg-surface px-4 py-3">
+          <div className="flex items-center gap-3"><span className="w-20 font-bold">Text</span>
+            <button type="button" className="btn btn-sm" aria-label="Smaller text" onClick={() => setTextSize((x) => Math.max(18, x - 3))}>A−</button>
+            <button type="button" className="btn btn-sm" aria-label="Larger text" onClick={() => setTextSize((x) => Math.min(48, x + 3))}>A+</button></div>
+          {!roomSpeakers && (
+            <label className="flex items-center gap-3"><span className="w-20 font-bold">Volume</span>
+              <input type="range" min={0} max={1} step={0.05} value={volume} className="flex-1 accent-plum-9" onChange={(e) => { setVolume(Number(e.target.value)); room.setVolume(Number(e.target.value)); }} /></label>
+          )}
+          <label className="flex items-center gap-3"><span className="flex-1 font-bold">Keep screen on</span>
+            <button type="button" role="switch" aria-checked={awake} aria-label="Keep screen on" className="switch" onClick={() => setAwake(!awake)} /></label>
+        </div>
       )}
-      {captionsOn && <CaptionList captions={room.captions} playingLineId={room.player.playingLineId} textSize={textSize} />}
-      {room.state?.status === "live" && <AskBar socket={room.socket} state={room.state} roomCode={roomCode} />}
+      {room.slide?.url && noSlideImage !== room.slide.url && (
+        <div className="mx-3.5 mt-3 flex items-center gap-3 rounded-xl border border-plum-5 bg-surface p-2 text-sm">
+          <img src={room.slide.url} alt="" className="aspect-video w-20 rounded-md object-cover" onError={() => setNoSlideImage(room.slide?.url)} />
+          <b>Slide {room.slide.index + 1}</b>
+        </div>
+      )}
+      <CaptionList captions={room.captions} playingLineId={room.player.playingLineId} textSize={textSize} />
+      {room.player.blocked && !roomSpeakers && <button type="button" className="btn btn-primary mx-4 mb-2" onClick={() => void room.unlock()}><Icon name="vol" />Tap to turn on sound</button>}
+      <p className="mx-4 mb-2 flex items-center gap-2 rounded-xl bg-plum-3 px-3 py-2.5 text-sm text-plum-11">
+        <Icon name={roomSpeakers ? "speaker" : "headphones"} />{roomSpeakers ? "Captions only. The voice plays through the room speakers." : "Sound is on. Use earbuds so others are not disturbed."}
+      </p>
+      {s?.status === "live" && <AskBar socket={room.socket} state={s} roomCode={roomCode} />}
     </div>
   );
 }

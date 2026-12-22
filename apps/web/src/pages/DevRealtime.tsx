@@ -44,7 +44,7 @@ export function DevRealtime() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Real-time test</h1>
       <p
-        className={`rounded-lg border-2 p-3 font-semibold ${mock === false ? "border-red-700 text-red-900 dark:border-red-300 dark:text-red-200" : "border-stone-400"}`}
+        className={`rounded-lg border-2 p-3 font-semibold ${mock === false ? "border-danger text-danger" : "border-line"}`}
       >
         {mock === undefined ? "Checking server mode…" : mock ? "Mock mode: replays a saved event log. No minutes used." : "REAL mode: every connected second uses Sign-Speak minutes. Hang up as soon as you are done."}
       </p>
@@ -53,7 +53,7 @@ export function DevRealtime() {
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 font-semibold">
           Mode
-          <select value={mode} disabled={active} onChange={(e) => setMode(e.target.value as RealtimeMode | "auto")} className="min-h-12 rounded-lg border-2 border-stone-500 bg-white px-3 font-normal dark:bg-stone-900">
+          <select value={mode} disabled={active} onChange={(e) => setMode(e.target.value as RealtimeMode | "auto")} className="min-h-12 rounded-lg border-2 border-line bg-surface px-3 font-normal ">
             {MODES.map((m) => (
               <option key={m.value} value={m.value}>{m.label}</option>
             ))}
@@ -62,7 +62,7 @@ export function DevRealtime() {
         {mock && (
           <label className="flex flex-col gap-1 font-semibold">
             Event log to replay
-            <select value={fixtureName} disabled={active} onChange={(e) => setFixtureName(e.target.value)} className="min-h-12 rounded-lg border-2 border-stone-500 bg-white px-3 font-normal dark:bg-stone-900">
+            <select value={fixtureName} disabled={active} onChange={(e) => setFixtureName(e.target.value)} className="min-h-12 rounded-lg border-2 border-line bg-surface px-3 font-normal ">
               {fixtures.map((f) => (
                 <option key={f.name} value={f.name}>{f.name} (mode {f.mode})</option>
               ))}
@@ -87,14 +87,14 @@ export function DevRealtime() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4">
-          <video ref={video} autoPlay muted playsInline aria-label="Camera preview" className="aspect-video w-full rounded-lg bg-stone-800" />
+          <video ref={video} autoPlay muted playsInline aria-label="Camera preview" className="aspect-video w-full rounded-lg cam-bg" />
           <RealtimeStatus state={state} />
         </div>
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">Transcript</h2>
           <ul className="space-y-1">
             {state.preview.segments.map((s) => (
-              <li key={s.id} className={s.status === "final" ? "" : "italic text-stone-600 dark:text-stone-400"}>
+              <li key={s.id} className={s.status === "final" ? "" : "italic text-muted"}>
                 {s.text} <span className="text-sm">({s.status ?? "in progress"})</span>
               </li>
             ))}

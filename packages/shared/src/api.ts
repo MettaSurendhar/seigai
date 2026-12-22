@@ -51,6 +51,9 @@ export const realtimeSecretResponseSchema = z.object({
 });
 export type RealtimeSecretResponse = z.infer<typeof realtimeSecretResponseSchema>;
 
+export const meSchema = z.object({ role: z.enum(["admin", "presenter"]) });
+export type Me = z.infer<typeof meSchema>;
+
 export const usageSummarySchema = z.object({
   /** Input seconds used in the rolling 30-day window. */
   usedSeconds: z.number(),

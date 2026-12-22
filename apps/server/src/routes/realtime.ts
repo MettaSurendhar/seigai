@@ -59,7 +59,8 @@ export function realtimeRoutes(deps: Deps): Router {
 
     if (purpose === "question") {
       const room = roomCode ? hub.get(roomCode) : undefined;
-      if (!room || room.status !== "live" || !socketId || room.activeAskerId !== socketId) {
+      const presenterMic = Boolean(role) && room?.status === "live";
+      if (!presenterMic && (!room || room.status !== "live" || !socketId || room.activeAskerId !== socketId)) {
         return sendError(res, 403, "not_your_turn", "Wait until it is your turn to ask.");
       }
     } else if (!role) {

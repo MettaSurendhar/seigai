@@ -1,5 +1,7 @@
 import {
   healthSchema,
+  meSchema,
+  type Me,
   presentationSummarySchema,
   realtimeSecretResponseSchema,
   usageSummarySchema,
@@ -79,6 +81,10 @@ export async function mintRealtimeSecret(
 ): Promise<RealtimeSecretResponse> {
   const res = await request("/api/realtime/secret", { method: "POST", body, passcode: passcode.get() });
   return realtimeSecretResponseSchema.parse(res);
+}
+
+export async function getMe(): Promise<Me> {
+  return meSchema.parse(await request("/api/me"));
 }
 
 export async function getUsage(): Promise<UsageSummary> {

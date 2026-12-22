@@ -20,6 +20,7 @@ export function useAudienceRoom(roomCode: string) {
   const socketRef = useRef<SignStageSocket | null>(null);
   const playerRef = useRef<AudioPlayer | null>(null);
   const joinInfo = useRef<{ nickname?: string; roomDevice: boolean }>({ roomDevice: false });
+  const onState = useRef<((s: RoomState) => void) | null>(null);
 
   const addCaption = (c: Caption) =>
     setCaptions((old) => (old.some((o) => o.lineId === c.lineId) ? old : [...old.slice(-(MAX_CAPTIONS - 1)), c]));
@@ -34,6 +35,7 @@ export function useAudienceRoom(roomCode: string) {
             return;
           }
           setState(res.state);
+          onState.current?.(res.state);
           if (playerRef.current) playerRef.current.rate = res.state.rate;
           setSlide({ index: res.state.slideIndex, url: `/api/rooms/${res.roomCode}/slides/${res.state.slideIndex}` });
           // After a reconnect, show what was missed as captions; never replay old audio.
@@ -49,28 +51,37 @@ export function useAudienceRoom(roomCode: string) {
 
   /** Call from the Join tap: it also unlocks audio. */
   const join = useCallback(
-    async (nickname: string, roomDevice: boolean) => {
+    async (nickname: string, roomDevice: boolean, silent = false) => {
       setError("");
       setPhase("joining");
       joinInfo.current = { nickname: nickname.trim() || undefined, roomDevice };
       const audio = new AudioPlayer(setPlayer);
       playerRef.current = audio;
-      await audio.unlock();
+      if (!silent) await audio.unlock();
       if (roomDevice) audio.setVolume(1);
 
       const socket = socketRef.current ?? createSocket();
       socketRef.current = socket;
       socket.removeAllListeners();
-      socket.on("voice:play", (p) => p.audioUrl && audio.enqueue(p.lineId, p.audioUrl));
+      let roomSpeakers = false;
+      socket.on("voice:play", (p) => {
+        // Room speakers mode: the presenter's device plays; phones show captions only.
+        if (!silent && !roomSpeakers && p.audioUrl) audio.enqueue(p.lineId, p.audioUrl);
+      });
       socket.on("caption", addCaption);
       socket.on("voice:stop", () => audio.stop());
       socket.on("room:state", (s) => {
         setState(s);
+        roomSpeakers = s.audienceMode === "room";
+        if (roomSpeakers) audio.stop();
         audio.rate = s.rate;
         if (s.status === "ended") audio.stop();
       });
       socket.on("slide:changed", (s) => setSlide({ index: s.index, url: s.imageUrl }));
       socket.on("disconnect", () => setConnected(false));
+      onState.current = (s) => {
+        roomSpeakers = s.audienceMode === "room";
+      };
       let first = true;
       socket.on("connect", () => {
         setConnected(true);
@@ -93,6 +104,7 @@ export function useAudienceRoom(roomCode: string) {
     () => () => {
       playerRef.current?.stop();
       socketRef.current?.disconnect();
+      socketRef.current = null;
     },
     [],
   );
