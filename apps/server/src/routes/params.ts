@@ -1,7 +1,10 @@
 import type { Request, Response } from "express";
 import { idSchema } from "@signstage/shared";
 import type { z } from "zod";
+import type { Presentation } from "@signstage/shared";
 import { sendError } from "../http";
+import { canEdit } from "../middleware/passcode";
+import type { PresentationStore } from "../store/jsonStore";
 
 /** The :id route parameter, or undefined (and a 404 sent) if it cannot be a presentation. */
 export function presentationId(req: Request, res: Response): string | undefined {
@@ -22,4 +25,16 @@ export function parseBody<T extends z.ZodType>(schema: T, req: Request, res: Res
     return undefined;
   }
   return parsed.data;
+}
+
+/** The :id talk if this caller may use it; otherwise sends a 404 (never reveals other talks). */
+export async function ownedPresentation(store: PresentationStore, req: Request, res: Response): Promise<Presentation | undefined> {
+  const id = presentationId(req, res);
+  if (!id) return undefined;
+  const presentation = await store.get(id);
+  if (!presentation || !canEdit(presentation, res)) {
+    notFound(res);
+    return undefined;
+  }
+  return presentation;
 }

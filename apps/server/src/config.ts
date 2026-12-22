@@ -18,7 +18,8 @@ const envSchema = z
     MOCK_SIGN_SPEAK: flag(true),
     /** Where talks are saved. On Render, a persistent disk's mount path (e.g. /var/data). */
     DATA_DIR: z.string().optional(),
-    PRESENTER_PASSCODE: z.string().default("change-me"),
+    /** Optional team passcode: full access to team talks. Leave empty for open use. */
+    PRESENTER_PASSCODE: z.string().optional(),
     ADMIN_PASSCODE: z.string().default("change-me-too"),
     SIGN_SPEAK_API_KEY: z.string().optional(),
     SIGN_SPEAK_BASE_URL: z.url().default("https://api.sign-speak.com/v1"),
@@ -31,6 +32,12 @@ const envSchema = z
     IDLE_HANGUP_SECONDS: int(60, 1),
     QUOTA_RESERVE_SECONDS: int(1800),
     DEFAULT_SEND_DELAY_MS: int(1000, 0, 3000),
+    /** Anonymous devices (no passcode): limits that protect the Sign-Speak minutes. */
+    VISITOR_SESSION_SECONDS: int(180, 30, 3600),
+    VISITOR_SESSIONS_PER_DAY: int(5, 0),
+    VISITOR_QUESTIONS_PER_DAY: int(10, 0),
+    VISITOR_PREVIEWS_PER_DAY: int(20, 0),
+    ALL_VISITORS_SESSIONS_PER_DAY: int(60, 0),
     CONTEXT_LLM_ENABLED: flag(false),
     ANTHROPIC_API_KEY: z.string().optional(),
     CONTEXT_LLM_MODEL: z.string().default("claude-haiku-5-5"),
@@ -54,10 +61,9 @@ const envSchema = z
       fail("ANTHROPIC_API_KEY", "is required when CONTEXT_LLM_ENABLED=true");
     }
     if (env.NODE_ENV === "production") {
-      for (const name of ["PRESENTER_PASSCODE", "ADMIN_PASSCODE"] as const) {
-        if (DEFAULT_PASSCODES.includes(env[name])) {
-          fail(name, "must be changed from the default in production");
-        }
+      if (DEFAULT_PASSCODES.includes(env.ADMIN_PASSCODE)) fail("ADMIN_PASSCODE", "must be changed from the default in production");
+      if (env.PRESENTER_PASSCODE && DEFAULT_PASSCODES.includes(env.PRESENTER_PASSCODE)) {
+        fail("PRESENTER_PASSCODE", "must be changed from the default in production, or left empty");
       }
     }
   });

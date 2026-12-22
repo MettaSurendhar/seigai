@@ -20,9 +20,9 @@ describe("parseConfig", () => {
   });
 
   it("refuses default passcodes in production", () => {
-    expect(() => parseConfig({ NODE_ENV: "production" })).toThrow(/PRESENTER_PASSCODE/);
-    const env = { NODE_ENV: "production", PRESENTER_PASSCODE: "one", ADMIN_PASSCODE: "two" };
-    expect(parseConfig(env).NODE_ENV).toBe("production");
+    expect(() => parseConfig({ NODE_ENV: "production" })).toThrow(/ADMIN_PASSCODE/);
+    expect(() => parseConfig({ NODE_ENV: "production", ADMIN_PASSCODE: "two", PRESENTER_PASSCODE: "change-me" })).toThrow(/PRESENTER_PASSCODE/);
+    expect(parseConfig({ NODE_ENV: "production", ADMIN_PASSCODE: "two" }).PRESENTER_PASSCODE).toBeUndefined();
   });
 
   it("rejects a mistyped flag and never prints values", () => {

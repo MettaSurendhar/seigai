@@ -1,6 +1,7 @@
 import type { Server, Socket } from "socket.io";
 import type { ClientToServerEvents, ServerToClientEvents } from "@signstage/shared";
 import type { z } from "zod";
+import type { EventLog } from "../analytics/eventLog";
 import type { AudioStore } from "../audio/audioStore";
 import type { Config } from "../config";
 import type { LlmOptions } from "../pipeline/fixLine";
@@ -22,7 +23,14 @@ export type SocketContext = {
   audio: AudioStore;
   /** Stage 3 of the context fixer, when CONTEXT_LLM_ENABLED. */
   llm?: LlmOptions;
+  log?: EventLog;
 };
+
+/** Anonymous device id from the socket handshake (or undefined). */
+export function socketVisitor(socket: SignStageSocket): string | undefined {
+  const raw = (socket.handshake.auth as { visitorId?: unknown } | undefined)?.visitorId;
+  return typeof raw === "string" && /^[0-9a-f-]{36}$/i.test(raw) ? raw.toLowerCase() : undefined;
+}
 
 export const presenterChannel = (code: string) => `p:${code}`;
 export const audienceChannel = (code: string) => `a:${code}`;

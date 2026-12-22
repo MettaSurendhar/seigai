@@ -8,7 +8,9 @@ import { createSignSpeakServices } from "./signspeak";
 import { parseConfig } from "./config";
 import { logger } from "./logger";
 import { ClaudeLlmFixer } from "./pipeline/llmFixer";
+import { EventLog } from "./analytics/eventLog";
 import { AudioStore } from "./audio/audioStore";
+import { DailyLimits } from "./limits/dailyLimits";
 import { RoomHub } from "./rooms/roomHub";
 import { attachSockets } from "./sockets";
 import { JsonStore } from "./store/jsonStore";
@@ -38,9 +40,11 @@ async function main(): Promise<void> {
       }
     : undefined;
   if (llm) logger.info(`AI context fixer on (${config.CONTEXT_LLM_MODEL})`);
-  const app = createApp({ config, store, signSpeak, webDir, hub, audio, llm });
+  const limits = new DailyLimits();
+  const log = new EventLog(path.join(dataDir, "usage"));
+  const app = createApp({ config, store, signSpeak, webDir, hub, audio, llm, limits, log });
   const server = createServer(app);
-  attachSockets(server, { hub, store, config, signSpeak, audio, llm });
+  attachSockets(server, { hub, store, config, signSpeak, audio, llm, log });
   setInterval(() => hub.sweep(), 60_000).unref();
 
   server.on("error", (error: NodeJS.ErrnoException) => {

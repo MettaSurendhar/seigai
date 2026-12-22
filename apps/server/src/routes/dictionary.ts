@@ -14,14 +14,14 @@ import { learnFromCorrection } from "../pipeline/dictionary";
 import type { SignSpeakServices } from "../signspeak";
 import type { PresentationStore } from "../store/jsonStore";
 import { normalizePhrase } from "../text/words";
-import { notFound, parseBody, presentationId } from "./params";
+import { notFound, ownedPresentation, parseBody } from "./params";
 
 /** Dictionary rules, learning from corrections, and the fix preview. */
 export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakServices, llm?: LlmOptions): Router {
   const router = Router({ mergeParams: true });
 
   router.post("/:id/dictionary", async (req, res) => {
-    const id = presentationId(req, res);
+    const id = (await ownedPresentation(store, req, res))?.id;
     const body = id && parseBody(dictionaryAddSchema, req, res);
     if (!id || !body) return;
     const heard = normalizePhrase(body.heard);
@@ -44,7 +44,7 @@ export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakS
   });
 
   router.patch("/:id/dictionary/:entryId", async (req, res) => {
-    const id = presentationId(req, res);
+    const id = (await ownedPresentation(store, req, res))?.id;
     const body = id && parseBody(dictionaryPatchSchema, req, res);
     if (!id || !body) return;
     let found: DictionaryEntry | undefined;
@@ -62,7 +62,7 @@ export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakS
   });
 
   router.delete("/:id/dictionary/:entryId", async (req, res) => {
-    const id = presentationId(req, res);
+    const id = (await ownedPresentation(store, req, res))?.id;
     if (!id) return;
     let removed = false;
     const updated = await store.update(id, (p) => {
@@ -76,7 +76,7 @@ export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakS
   });
 
   router.post("/:id/dictionary/learn", async (req, res) => {
-    const id = presentationId(req, res);
+    const id = (await ownedPresentation(store, req, res))?.id;
     const body = id && parseBody(learnRequestSchema, req, res);
     if (!id || !body) return;
     let learned: DictionaryEntry[] = [];
@@ -93,7 +93,7 @@ export function dictionaryRoutes(store: PresentationStore, signSpeak: SignSpeakS
   });
 
   router.post("/:id/fix", async (req, res) => {
-    const id = presentationId(req, res);
+    const id = (await ownedPresentation(store, req, res))?.id;
     const body = id && parseBody(fixRequestSchema, req, res);
     if (!id || !body) return;
     const presentation = await store.get(id);

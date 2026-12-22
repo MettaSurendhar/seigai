@@ -51,7 +51,7 @@ export const realtimeSecretResponseSchema = z.object({
 });
 export type RealtimeSecretResponse = z.infer<typeof realtimeSecretResponseSchema>;
 
-export const meSchema = z.object({ role: z.enum(["admin", "presenter"]) });
+export const meSchema = z.object({ role: z.enum(["admin", "presenter", "visitor"]) });
 export type Me = z.infer<typeof meSchema>;
 
 export const usageSummarySchema = z.object({

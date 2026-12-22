@@ -46,6 +46,10 @@ export const presentationSchema = z.object({
   glossary: z.array(z.string()),
   dictionary: z.array(dictionaryEntrySchema),
   voice: voiceSettingsSchema,
+  /** Anonymous device that owns this talk. Unset for team talks (passcode users) and the demo template. */
+  ownerId: z.string().max(64).optional(),
+  /** Set on a device's personal copy of the demo talk. */
+  copiedFrom: idSchema.optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

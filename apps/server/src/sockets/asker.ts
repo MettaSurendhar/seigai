@@ -48,6 +48,7 @@ export function registerAsker(ctx: SocketContext, socket: SignStageSocket, joine
     question.final = final;
     ctx.io.to(presenterChannel(room.code)).emit("question:update", { ...question });
     if (final) {
+      ctx.log?.record({ type: "question_received", v: room.presentation.ownerId ?? "team", props: { from: "audience" } });
       // The question is in: the turn passes to the next person.
       room.lowerHand(socket.id);
       grantNextAsker(ctx, room);

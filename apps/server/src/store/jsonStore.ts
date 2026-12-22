@@ -35,10 +35,19 @@ async function renameWithRetry(from: string, to: string): Promise<void> {
 /** Stores each presentation as its own JSON file. */
 export class JsonStore implements PresentationStore {
   private readonly writes = new Map<string, Promise<void>>();
+  /** Filled on the first list(); kept in step with every write. */
+  private cache?: Map<string, Presentation>;
 
   constructor(private readonly dir: string) {}
 
   async list(): Promise<Presentation[]> {
+    if (this.cache) return [...this.cache.values()];
+    const loaded = await this.readAll();
+    this.cache = new Map(loaded.map((p) => [p.id, p]));
+    return loaded;
+  }
+
+  private async readAll(): Promise<Presentation[]> {
     let names: string[];
     try {
       names = await readdir(this.dir);
@@ -50,7 +59,7 @@ export class JsonStore implements PresentationStore {
     const loaded = await Promise.all(
       ids.map(async (id) => {
         try {
-          return await this.get(id);
+          return await this.readFile(id);
         } catch {
           logger.error(`Skipping unreadable presentation file: ${id}.json`);
           return undefined;
@@ -60,8 +69,22 @@ export class JsonStore implements PresentationStore {
     return loaded.filter((p) => p !== undefined);
   }
 
+  private async readFile(id: string): Promise<Presentation | undefined> {
+    const file = this.fileFor(id);
+    let raw: string;
+    try {
+      raw = await readFile(file, "utf8");
+    } catch (error) {
+      if (errorCode(error) === "ENOENT") return undefined;
+      throw error;
+    }
+    return presentationSchema.parse(JSON.parse(raw));
+  }
+
   /** Returns undefined if there is no such file; throws if the file is corrupt. */
   async get(id: string): Promise<Presentation | undefined> {
+    const cached = this.cache?.get(id);
+    if (cached) return cached;
     const file = this.fileFor(id);
     let raw: string;
     try {
@@ -101,6 +124,7 @@ export class JsonStore implements PresentationStore {
     return this.queue(id, async () => {
       try {
         await rm(file);
+        this.cache?.delete(id);
         return true;
       } catch (error) {
         if (errorCode(error) === "ENOENT") return false;
@@ -131,6 +155,7 @@ export class JsonStore implements PresentationStore {
     try {
       await writeFile(temp, JSON.stringify(presentation, null, 2), "utf8");
       await renameWithRetry(temp, file);
+      this.cache?.set(presentation.id, presentation);
     } catch (error) {
       await rm(temp, { force: true });
       throw error;

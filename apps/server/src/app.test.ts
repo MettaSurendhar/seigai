@@ -40,9 +40,9 @@ describe("HTTP API", () => {
     expect(res.headers.get("permissions-policy")).toContain("camera=(self)");
   });
 
-  it("blocks presentations without the right passcode", async () => {
+  it("needs a device id or a passcode, and rejects a wrong passcode", async () => {
     const get = await startApp();
-    expect((await get("/api/presentations")).status).toBe(401);
+    expect((await get("/api/presentations")).status).toBe(400);
     expect((await get("/api/presentations", "wrong")).status).toBe(401);
   });
 

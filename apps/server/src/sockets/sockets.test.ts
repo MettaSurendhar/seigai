@@ -139,7 +139,7 @@ describe("audience questions", () => {
 
     // Only the asker with the turn gets a question secret.
     const secret = (body: object) =>
-      fetch(`${base}/api/realtime/secret`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      fetch(`${base}/api/realtime/secret`, { method: "POST", headers: { "Content-Type": "application/json", "x-visitor-id": "11111111-2222-4333-8444-555555555555" }, body: JSON.stringify(body) });
     expect((await secret({ purpose: "question", roomCode: joined.roomCode, socketId: ben.id })).status).toBe(403);
     const annSecret = await secret({ purpose: "question", roomCode: joined.roomCode, socketId: ann.id });
     expect(annSecret.status).toBe(200);

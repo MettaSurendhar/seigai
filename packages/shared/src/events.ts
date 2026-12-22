@@ -20,7 +20,8 @@ export const presenterToServer = {
     /** Omit to open a new room; send the old code to take it back after a reconnect. */
     roomCode: roomCodeSchema.optional(),
     presentationId: idSchema,
-    passcode: z.string().min(1).max(200),
+    /** Optional: team passcode. Without it, only the device that owns the talk can present it. */
+    passcode: z.string().max(200).optional(),
   }),
   "line:final": z.object({
     id: lineId,

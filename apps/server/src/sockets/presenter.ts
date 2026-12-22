@@ -1,6 +1,7 @@
 import { presenterToServer, type PresenterJoinAck } from "@signstage/shared";
 import { mp3DurationMs } from "../audio/mp3Duration";
 import { logger } from "../logger";
+import { parseUserAgent } from "../analytics/userAgent";
 import { passcodeRole } from "../middleware/passcode";
 import { fixLine } from "../pipeline/fixLine";
 import type { VoiceQueueDeps } from "../pipeline/voiceQueue";
@@ -11,6 +12,7 @@ import {
   emitStats,
   on,
   presenterChannel,
+  socketVisitor,
   type SignStageSocket,
   type SocketContext,
 } from "./context";
@@ -36,7 +38,9 @@ function queueDeps(ctx: SocketContext, code: string): VoiceQueueDeps {
       // Room speakers: the presenter's device is the one that plays to the venue.
       if (room()?.audienceMode === "room") io.to(presenterChannel(code)).emit("voice:play", play);
       io.to(audienceChannel(code)).emit("caption", { lineId: line.id, text: line.text });
-      room()?.addCaption(line.id, line.text);
+      const r = room();
+      r?.addCaption(line.id, line.text);
+      ctx.log?.record({ type: "line_voiced", v: r?.presentation.ownerId ?? "team", role: "presenter", props: { listeners: r?.listeners.size ?? 0, mode: r?.audienceMode ?? "personal" } });
     },
     onStop: () => io.to([audienceChannel(code), presenterChannel(code)]).emit("voice:stop", {}),
     onError: (errorCode, message) => io.to(presenterChannel(code)).emit("room:error", { code: errorCode, message }),
@@ -58,14 +62,19 @@ export function registerPresenter(ctx: SocketContext, socket: SignStageSocket): 
     const parsed = presenterToServer["presenter:join"].safeParse(payload);
     if (!parsed.success) return fail("invalid_payload", "The join request is not valid.");
     const { roomCode, presentationId, passcode } = parsed.data;
-    if (!passcodeRole(passcode, config)) return fail("invalid_passcode", "That passcode is not right.");
+    const role = passcode ? passcodeRole(passcode, config) : undefined;
+    if (passcode && !role) return fail("invalid_passcode", "That passcode is not right.");
+    const visitor = socketVisitor(socket);
     const presentation = await store.get(presentationId);
-    if (!presentation) return fail("not_found", "That presentation does not exist.");
+    // Passcode holders present team talks; a device presents the talks it owns.
+    const allowed = presentation && (role === "admin" || (role === "presenter" && !presentation.ownerId) || (!!visitor && presentation.ownerId === visitor));
+    if (!presentation || !allowed) return fail("not_found", "That presentation does not exist.");
 
     let room = roomCode ? hub.get(roomCode) : undefined;
     if (!room || room.status !== "live" || room.presentation.id !== presentationId) {
       room = hub.create(presentation, (code) => queueDeps(ctx, code), config.DEFAULT_SEND_DELAY_MS);
       logger.info(`Room ${room.code} opened`);
+      ctx.log?.record({ type: "room_opened", v: visitor ?? "team", role: "presenter", device: parseUserAgent(socket.handshake.headers["user-agent"]) });
     } else {
       room.refresh(presentation);
     }

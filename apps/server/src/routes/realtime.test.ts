@@ -57,7 +57,7 @@ describe("POST /api/realtime/secret", () => {
     expect((await post({ purpose: "presenter" }, "nope")).status).toBe(401);
     expect((await post({ purpose: "presenter", mode: "D" })).status).toBe(400);
     expect((await post({ purpose: "presenter", roomCode: "abcd" })).status).toBe(400);
-    expect((await post({ purpose: "question", roomCode: "ABCD", socketId: "x" }, "")).status).toBe(403);
+    expect((await post({ purpose: "question", roomCode: "ABCD", socketId: "x" }, "")).status).toBe(400);
   });
 
   it("allows 10 requests a minute", async () => {

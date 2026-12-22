@@ -38,6 +38,7 @@ export function registerQuestionControls(ctx: SocketContext, socket: SignStageSo
     question.text = final ? punctuate(text) : text.trim();
     question.final = final;
     ctx.io.to(presenterChannel(room.code)).emit("question:update", { ...question });
+    if (final) ctx.log?.record({ type: "question_received", v: room.presentation.ownerId ?? "team", props: { from: "room_microphone" } });
   };
   on(socket, "room-question:delta", presenterToServer["room-question:delta"], ({ questionId, text }) => roomQuestion(questionId, text, false));
   on(socket, "room-question:done", presenterToServer["room-question:done"], ({ questionId, text }) => {
