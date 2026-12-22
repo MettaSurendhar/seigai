@@ -34,7 +34,7 @@ export function TermsTab({ presentationId, glossary, script, onGlossary, onScrip
 
   return (
     <div className="grid gap-4">
-      <p className="text-[15px] text-muted">Names and terms you will sign. SignStage uses them to fix spelling.</p>
+      <p className="text-[15px] text-muted">Names and terms you will sign. Seigai uses them to fix spelling.</p>
       {glossary.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Glossary">
           {glossary.map((term) => (

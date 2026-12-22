@@ -95,21 +95,21 @@ export function Home() {
           </div>
         ) : (
           <div className="card overflow-visible">
-            <div className="hidden grid-cols-[minmax(0,1fr)_80px_100px_140px_auto] gap-4 rounded-t-[14px] bg-plum-2 px-5 py-2.5 text-[13px] font-bold text-plum-11 md:grid">
+            <div className="hidden grid-cols-[minmax(0,1fr)_80px_100px_140px_272px] gap-4 rounded-t-[14px] bg-plum-2 px-5 py-2.5 text-[13px] font-bold text-plum-11 lg:grid">
               <span>Talk</span><span>Slides</span><span>Learned</span><span>Edited</span><span className="sr-only">Actions</span>
             </div>
             <ul>
               {talks.map((t) => (
-                <li key={t.id} className="grid gap-3 border-t border-line px-4 py-4 first:border-t-0 md:grid-cols-[minmax(0,1fr)_80px_100px_140px_auto] md:items-center md:gap-4 md:px-5 md:first:border-t">
+                <li key={t.id} className="grid gap-3 border-t border-line px-4 py-4 first:border-t-0 lg:grid-cols-[minmax(0,1fr)_80px_100px_140px_272px] lg:items-center lg:gap-4 lg:px-5 lg:first:border-t">
                   <div className="min-w-0">
                     <b className="block truncate text-heading">{t.title}</b>
-                    <span className="text-sm text-muted md:hidden">
+                    <span className="text-sm text-muted lg:hidden">
                       {t.slideCount === 1 ? "1 slide" : `${t.slideCount} slides`}, {t.dictionarySize === 1 ? "1 rule" : `${t.dictionarySize} rules`}, {edited(t.updatedAt)}
                     </span>
                   </div>
-                  <span className="max-md:hidden">{t.slideCount || <span className="text-muted">None</span>}</span>
-                  <span className="max-md:hidden">{t.dictionarySize ? (t.dictionarySize === 1 ? "1 rule" : `${t.dictionarySize} rules`) : <span className="text-muted">None</span>}</span>
-                  <span className="text-muted max-md:hidden">{edited(t.updatedAt)}</span>
+                  <span className="max-lg:hidden">{t.slideCount || <span className="text-muted">None</span>}</span>
+                  <span className="max-lg:hidden">{t.dictionarySize ? (t.dictionarySize === 1 ? "1 rule" : `${t.dictionarySize} rules`) : <span className="text-muted">None</span>}</span>
+                  <span className="text-muted max-lg:hidden">{edited(t.updatedAt)}</span>
                   <TalkActions talk={t} onDelete={setDeleting} />
                 </li>
               ))}

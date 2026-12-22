@@ -4,17 +4,17 @@ Drafts for the hackathon form (see `docs/07` for the checklist). Every field mar
 is within it; re-count after editing. Replace the bracketed parts.
 
 ## Project name
-SignStage
+Seigai (Tamil சைகை, "sign" or "gesture")
 
 ## Description (1–2 sentences)
-SignStage gives Deaf presenters a live voice they control: natural ASL becomes spoken English for
+Seigai gives Deaf presenters a live voice they control: natural ASL becomes spoken English for
 the room in seconds, using their slides and rehearsal corrections to get names and terms right,
 with audience questions captioned back to them.
 
 ## Problem and target audience
 Deaf ASL presenters (students, teachers, professionals, speakers) usually depend on an interpreter
 to voice them. They cannot check what is said in their name, technical terms are often voiced
-wrong, and interpreters are scarce. SignStage lets the presenter sign naturally, see exactly what
+wrong, and interpreters are scarce. Seigai lets the presenter sign naturally, see exactly what
 the room hears, fix it before it is spoken, and read audience questions as live captions. Their
 hearing audiences get a clear voice and captions on their own phones.
 

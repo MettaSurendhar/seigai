@@ -68,7 +68,7 @@ async function send(url: string, options: RequestOptions): Promise<unknown> {
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new ApiError("network", "Can't reach the SignStage server. Check that it is running.");
+    throw new ApiError("network", "Can't reach the Seigai server. Check that it is running.");
   }
   if (res.ok && options.blob) return res.blob();
   if (res.status === 204) return undefined;

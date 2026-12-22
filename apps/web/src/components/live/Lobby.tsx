@@ -64,7 +64,7 @@ export function SharePanel({ code, listeners }: { code: string; listeners: numbe
           <CopyButton text={link} selectOnFail={selectLink} />
         </div>
         {hint && <p className="mt-2 text-sm text-muted">Copy was blocked by the browser. The link is selected: press Ctrl+C (or long-press on a phone) to copy it.</p>}
-        {local && <p className="mt-2 flex items-start gap-2 text-sm text-hold"><Icon name="alert" size={16} className="mt-0.5" />This link uses this computer's own address, so other devices cannot open it. Open SignStage with its network or public address to share it.</p>}
+        {local && <p className="mt-2 flex items-start gap-2 text-sm text-hold"><Icon name="alert" size={16} className="mt-0.5" />This link uses this computer's own address, so other devices cannot open it. Open Seigai with its network or public address to share it.</p>}
         <p className="mt-5 flex items-center gap-2 text-muted"><Icon name="users" />{listeners === 1 ? "1 person has joined" : `${listeners} people have joined`}</p>
       </div>
       <div className="grid place-items-center gap-2 border-line bg-gradient-to-br from-plum-3 to-plum-4 p-6 text-center max-md:border-t md:border-l">

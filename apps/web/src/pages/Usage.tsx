@@ -15,7 +15,7 @@ const PERIODS: { id: UsagePeriod; label: string }[] = [
   { id: "all", label: "All time" },
 ];
 
-/** Admin only: how many people used SignStage, which features, and on what devices. */
+/** Admin only: how many people used Seigai, which features, and on what devices. */
 export function Usage() {
   useTitle("Usage");
   const [admin, setAdmin] = useState<boolean>();
@@ -63,7 +63,7 @@ function AdminSignIn({ onDone }: { onDone: () => void }) {
   return (
     <form onSubmit={submit} className="card mx-auto max-w-[440px] p-6 sm:p-8">
       <h1 className="text-[26px] font-bold">Usage</h1>
-      <p className="mt-1 mb-6 text-muted">Only the SignStage team can see usage. Enter the admin passcode.</p>
+      <p className="mt-1 mb-6 text-muted">Only the Seigai team can see usage. Enter the admin passcode.</p>
       <label htmlFor="admin-passcode" className="lbl">Admin passcode</label>
       <div className="relative">
         <Icon name="lock" className="absolute top-[15px] left-3.5 text-muted" />
@@ -98,7 +98,7 @@ function Report() {
     setSaving(true);
     try {
       const url = URL.createObjectURL(await downloadUsageCsv(period));
-      Object.assign(document.createElement("a"), { href: url, download: `signstage-usage-${period === "all" ? "all" : `${period}d`}.csv` }).click();
+      Object.assign(document.createElement("a"), { href: url, download: `seigai-usage-${period === "all" ? "all" : `${period}d`}.csv` }).click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The file was not made. Try again.");
@@ -109,7 +109,7 @@ function Report() {
 
   const t = report?.totals;
   const tiles: [string, number | undefined, string][] = [
-    ["Devices", t?.devices, "Browsers that opened SignStage"],
+    ["Devices", t?.devices, "Browsers that opened Seigai"],
     ["Presenters", t?.presenters, "Devices that rehearsed or went live"],
     ["Audience", t?.audience, "Devices that joined a talk"],
     ["Live sessions", t?.liveSessions, "Sign-Speak sessions for presenting"],

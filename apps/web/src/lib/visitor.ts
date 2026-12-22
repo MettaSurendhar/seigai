@@ -1,5 +1,5 @@
 /**
- * Anonymous ids made in this browser. The device id lets SignStage keep your talks
+ * Anonymous ids made in this browser. The device id lets Seigai keep your talks
  * apart from other people's without an account; the session id groups one visit.
  * Neither contains anything about you.
  */

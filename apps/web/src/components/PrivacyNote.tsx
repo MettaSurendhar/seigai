@@ -12,7 +12,7 @@ export function PrivacyNote() {
       <Icon name="info" className="mt-0.5 text-plum-9" />
       <p className="min-w-0 flex-1">
         No sign-in needed: your talks are kept for this browser. Your camera video goes only to Sign-Speak to read your
-        signing and is never stored. SignStage counts which features are used, anonymously, with no names or IP addresses.
+        signing and is never stored. Seigai counts which features are used, anonymously, with no names or IP addresses.
       </p>
       <button type="button" className="btn btn-sm" onClick={() => { localStorage.setItem(KEY, "1"); setOpen(false); }}>Got it</button>
     </aside>

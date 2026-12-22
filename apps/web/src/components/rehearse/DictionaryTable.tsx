@@ -40,7 +40,7 @@ export function DictionaryTable({ presentationId, dictionary, onChange }: Props)
   return (
     <div className="grid gap-3">
       <p className="text-[15px] text-muted">Learned from your corrections. Live mode uses them.</p>
-      {dictionary.length === 0 && <p className="rounded-[10px] bg-plum-2 p-3.5 text-[15px] text-muted">No rules yet. Correct a take to teach SignStage.</p>}
+      {dictionary.length === 0 && <p className="rounded-[10px] bg-plum-2 p-3.5 text-[15px] text-muted">No rules yet. Correct a take to teach Seigai.</p>}
       <ul className="grid gap-2">
         {dictionary.map((entry) => (
           <li key={entry.id} className="rounded-[10px] border border-line bg-plum-2 p-3">

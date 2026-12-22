@@ -1,7 +1,7 @@
 # Render blueprint: one web service that serves the API, Socket.IO and the built web app.
 services:
   - type: web
-    name: signstage
+    name: seigai
     runtime: node
     plan: starter # free instances sleep; starter stays awake for judges through Jan 5
     buildCommand: npm ci --include=dev && npm run build
@@ -9,7 +9,7 @@ services:
     healthCheckPath: /api/health
     # Talks, slides and learned rules live here. Without a disk they are lost on every restart.
     disk:
-      name: signstage-data
+      name: seigai-data
       mountPath: /var/data
       sizeGB: 1
     envVars:

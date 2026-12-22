@@ -45,7 +45,7 @@ export function analyticsRoutes(log: EventLog): Router {
     for (const e of events) {
       rows.push([new Date(e.t).toISOString(), e.type, e.v, e.s ?? "", e.role ?? "", e.device?.type ?? "", e.device?.os ?? "", e.device?.browser ?? "", e.device?.screen ?? "", e.device?.lang ?? "", e.device?.tz ?? "", e.props ? JSON.stringify(e.props) : ""].map(csvCell));
     }
-    res.type("text/csv").attachment("signstage-usage.csv").send(rows.map((r) => r.join(",")).join("\n"));
+    res.type("text/csv").attachment("seigai-usage.csv").send(rows.map((r) => r.join(",")).join("\n"));
   });
 
   return router;

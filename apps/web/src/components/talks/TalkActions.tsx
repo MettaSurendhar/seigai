@@ -23,7 +23,7 @@ export function TalkActions({ talk, onDelete }: Props) {
   }, [open]);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 lg:justify-end">
       <Link to={`/p/${talk.id}/rehearse`} className="btn max-sm:flex-1" aria-label={`Rehearse ${talk.title}`}>Rehearse</Link>
       <Link to={`/p/${talk.id}/live`} className="btn btn-primary max-sm:flex-1" aria-label={`Go live with ${talk.title}`}>
         <Icon name="radio" />Go live

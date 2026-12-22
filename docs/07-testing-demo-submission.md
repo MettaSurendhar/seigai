@@ -53,7 +53,7 @@ Use only people who agreed to appear. No copyrighted music. English or ASL; add 
 ## Submission form checklist (from the hackathon page)
 
 - [ ] Name, email, project name, 1–2 sentence description.
-  Draft: "SignStage gives Deaf presenters a live voice they control: natural ASL becomes spoken
+  Draft: "Seigai gives Deaf presenters a live voice they control: natural ASL becomes spoken
   English for the room in seconds, using their slides and rehearsal to get names and terms right,
   with audience questions captioned back to them."
 - [ ] Problem solved and target audience (Deaf ASL presenters: students, teachers, professionals,

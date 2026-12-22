@@ -1,4 +1,4 @@
-# 01 — Product spec: SignStage
+# 01 — Product spec: Seigai
 
 ## Problem
 
@@ -134,7 +134,7 @@ presenter app, recording or storing audience audio.
 
 ## Judging fit (for the submission write-up)
 
-| Criterion | Weight | How SignStage meets it |
+| Criterion | Weight | How Seigai meets it |
 |---|---|---|
 | Impact on the Deaf community | 30% | Presenter owns and checks their voice; less dependence on scarce interpreters |
 | Technical implementation | 25% | WebRTC live recognition, context fixing learned from rehearsal, TTS queue, live ASR, real-time sync |
@@ -144,7 +144,7 @@ presenter app, recording or storing audience audio.
 
 ## Privacy
 
-- Camera video goes only to Sign-Speak for recognition; SignStage does not store video by default.
+- Camera video goes only to Sign-Speak for recognition; Seigai does not store video by default.
   Rehearsal take recordings stay in the browser (object URLs) unless the presenter downloads them.
 - Audience audio goes only to Sign-Speak for transcription and is not stored.
 - Show a short privacy note on the audience page and on the presenter's first run.

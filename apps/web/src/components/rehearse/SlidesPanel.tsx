@@ -64,7 +64,7 @@ export function SlidesPanel({ presentation, slideIndex, onSelect, onSaved }: Pro
         <label className="grid cursor-pointer place-items-center gap-2 rounded-[14px] border-2 border-dashed border-plum-6 bg-plum-2 p-5 text-center focus-within:outline-2 focus-within:outline-plum-8">
           <Icon name="upload" size={22} className="text-plum-9" />
           <span className="font-bold text-plum-11">Add slides (PDF)</span>
-          <span className="text-sm text-muted">Drop a PDF here or choose a file. Slides help SignStage get names and terms right. You can also present without them.</span>
+          <span className="text-sm text-muted">Drop a PDF here or choose a file. Slides help Seigai get names and terms right. You can also present without them.</span>
           {upload}
         </label>
       ) : (

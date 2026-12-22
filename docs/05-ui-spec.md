@@ -134,9 +134,9 @@ Mobile-first single page.
 
 ## Empty and error states (write real copy)
 
-- No slides: "Add your slides to help SignStage get names and terms right. You can also present
+- No slides: "Add your slides to help Seigai get names and terms right. You can also present
   without slides."
-- Camera blocked: "SignStage needs your camera to read your signing. Allow camera access in your
+- Camera blocked: "Seigai needs your camera to read your signing. Allow camera access in your
   browser's address bar, then try again."
 - Mic blocked (audience): "Allow microphone access to ask your question, or type it instead."
   → include a typed-question fallback.

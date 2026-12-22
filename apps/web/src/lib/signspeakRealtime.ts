@@ -5,7 +5,7 @@ import type { Transport } from "./realtime/transport";
 const ICE_GATHER_TIMEOUT_MS = 3000;
 
 const CAMERA_BLOCKED =
-  "SignStage needs your camera to read your signing. Allow camera access in your browser's address bar, then try again.";
+  "Seigai needs your camera to read your signing. Allow camera access in your browser's address bar, then try again.";
 
 const MIC_BLOCKED = "Allow microphone access to ask your question, or type it instead.";
 

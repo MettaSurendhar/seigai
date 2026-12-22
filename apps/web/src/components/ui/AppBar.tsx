@@ -7,7 +7,7 @@ export function Logo({ to = "/" }: { to?: string }) {
   return (
     <Link to={to} className="inline-flex items-center gap-2.5 text-lg font-extrabold text-heading">
       <span className="logo-mark"><Icon name="sign" /></span>
-      <span className="max-sm:sr-only">SignStage</span>
+      <span className="max-sm:sr-only">Seigai</span>
     </Link>
   );
 }
