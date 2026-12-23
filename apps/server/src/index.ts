@@ -1,3 +1,5 @@
+import { constants } from "node:fs";
+import { access, mkdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +26,14 @@ async function main(): Promise<void> {
   const config = parseConfig(process.env);
 
   const dataDir = config.DATA_DIR ? path.resolve(config.DATA_DIR) : path.join(serverRoot, "data");
+  try {
+    await mkdir(dataDir, { recursive: true });
+    await access(dataDir, constants.W_OK);
+  } catch {
+    throw new Error(
+      `Cannot write to DATA_DIR "${dataDir}". On Render, attach a disk with this mount path (Disks tab; needs a paid instance), or remove DATA_DIR to keep data in the app folder (lost on every deploy).`,
+    );
+  }
   const store = new JsonStore(path.join(dataDir, "presentations"));
   logger.info(`Saving talks in ${dataDir}`);
   await seedDemo(store);
