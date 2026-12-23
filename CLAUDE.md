@@ -27,8 +27,9 @@ Jan 5, 2027. Favour a working, polished core over extra features.
 - Sign-Speak API for sign recognition (WebRTC), text-to-speech and speech recognition.
 - Optional: Groq API (fast open model, `CONTEXT_LLM_MODEL`) for the context fixer, behind
   the `CONTEXT_LLM_ENABLED` flag.
-- Storage: a JSON file store on the server (`apps/server/data/`) via a small repository module.
-  No database for the hackathon.
+- Storage: a small repository module with two backends: a free Postgres (Neon) when
+  `DATABASE_URL` is set (production on Render's free plan, which has no persistent disk), and
+  JSON files in `apps/server/data/` otherwise (development and tests). No other database.
 - Deploy as ONE service (server serves the built web app) on Render or Railway, over HTTPS
   (camera and mic need HTTPS).
 
