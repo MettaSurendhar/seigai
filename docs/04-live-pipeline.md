@@ -64,8 +64,10 @@ Output: `{ text, changes[] }`. Must run in < 20 ms for stages 1–2.
 - Record reason `glossary`.
 
 **Stage 3 — LLM fixer (optional, `CONTEXT_LLM_ENABLED=true`).**
-- Model: Claude Haiku (`claude-haiku-5-5`) via the Anthropic API, `max_tokens` ~200,
-  temperature 0, **hard timeout 700 ms** — on timeout or error, use stage 2 output.
+- Model: a fast Groq model (`CONTEXT_LLM_MODEL`, default `llama-3.3-70b-versatile`) through
+  Groq's OpenAI-compatible chat completions API with JSON mode, temperature 0, **hard timeout
+  700 ms** — on timeout or error, use stage 2 output. (Changed from Claude Haiku on Dec 23, 2026:
+  no Anthropic key was available.)
 - Prompt (system):
   > You correct machine translations of American Sign Language into English for a live talk.
   > Fix ONLY: spelling of names and technical terms (use the glossary and slide text), casing,

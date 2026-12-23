@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { guardLlmOutput, llmChanges, llmStage, type LlmFixer } from "./llmFixer";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GroqLlmFixer, guardLlmOutput, llmChanges, llmStage, promptFor, type LlmFixer } from "./llmFixer";
 
 const stage2 = { text: "we use kafka to stream check-in events", changes: [] };
 const input = { glossary: ["Kafka"], slideText: "Kafka streams every check-in event", previousLines: [] };
@@ -63,5 +63,46 @@ describe("fixLine with the AI stage", async () => {
     expect(seen).toBe("we use Kafka");
     expect(result.text).toBe("We use Kafka.");
     expect(result.changes.map((c) => c.reason)).toEqual(["dictionary", "llm", "llm"]);
+  });
+});
+
+describe("GroqLlmFixer", () => {
+  const input = { text: "we use cafka for streams", glossary: ["Kafka"], slideText: "Apache Kafka", previousLines: [] };
+  const reply = (content: string | null, finish = "stop", status = 200) =>
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => Response.json({ choices: [{ finish_reason: finish, message: { content } }] }, { status })));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends a JSON-mode request with the key, the model and the context", async () => {
+    reply(JSON.stringify({ text: "We use Kafka for streams.", changed: true }));
+    await expect(new GroqLlmFixer("gsk_test", "some-model", 700).fix(input)).resolves.toBe("We use Kafka for streams.");
+    const [url, init] = vi.mocked(fetch).mock.calls[0]!;
+    expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer gsk_test");
+    const body = JSON.parse(String(init?.body)) as { model: string; temperature: number; response_format: unknown; messages: { content: string }[] };
+    expect(body).toMatchObject({ model: "some-model", temperature: 0, response_format: { type: "json_object" } });
+    expect(body.messages[1]!.content).toBe(promptFor(input));
+  });
+
+  it("keeps the line when the model says nothing changed", async () => {
+    reply(JSON.stringify({ text: "something else", changed: false }));
+    await expect(new GroqLlmFixer("k", "m", 700).fix(input)).resolves.toBe(input.text);
+  });
+
+  it.each([
+    ["an HTTP error", () => reply(null, "stop", 429)],
+    ["a cut-off reply", () => reply('{"text": "We use', "length")],
+    ["text that is not JSON", () => reply("Sure! Here you go")],
+    ["JSON of the wrong shape", () => reply(JSON.stringify({ fixed: "x" }))],
+    ["a network failure", () => vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("fetch failed"))))],
+  ])("returns undefined on %s", async (_name, setup) => {
+    setup();
+    await expect(new GroqLlmFixer("k", "m", 700).fix(input)).resolves.toBeUndefined();
+  });
+
+  it("gives up after the timeout", async () => {
+    vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted"))))));
+    const started = Date.now();
+    await expect(new GroqLlmFixer("k", "m", 50).fix(input)).resolves.toBeUndefined();
+    expect(Date.now() - started).toBeLessThan(1000);
   });
 });

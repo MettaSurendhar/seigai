@@ -7,6 +7,7 @@ import { Icon, type IconName } from "../ui/Icon";
 import { QrCode } from "../ui/QrCode";
 import { UsageMeter } from "../UsageMeter";
 import { track } from "../../lib/analytics";
+import { useAiFixes } from "../../lib/useHealth";
 
 export type RoomOptions = { captionScreen: boolean; roomQuestions: boolean; shareQr: boolean };
 
@@ -78,6 +79,7 @@ export function SharePanel({ code, listeners }: { code: string; listeners: numbe
 /** Before going live: choose how the audience listens, set up sound or share the room. */
 export function Lobby({ presentation, roomCode, listeners, mode, onMode, speaker, options, onOptions, onStart }: Props) {
   const outputs = useOutputDevices();
+  const ai = useAiFixes();
   const level = useOutputLevel(speaker.element, speaker.playing);
   return (
     <div className="mx-auto max-w-[1040px] px-4 py-8 sm:px-6 sm:py-10">
@@ -138,7 +140,7 @@ export function Lobby({ presentation, roomCode, listeners, mode, onMode, speaker
 
       <div className="card mt-5 flex flex-wrap items-center justify-between gap-4 px-5 py-4">
         <ul className="flex flex-wrap gap-x-5 gap-y-1">
-          {[`Voice: ${presentation.voice.gender}, ${presentation.voice.rate.toFixed(1)}×`, presentation.dictionary.length === 1 ? "1 rule learned" : `${presentation.dictionary.length} rules learned`, presentation.slides.length === 1 ? "1 slide" : `${presentation.slides.length} slides`].map((t) => (
+          {[`Voice: ${presentation.voice.gender}, ${presentation.voice.rate.toFixed(1)}×`, presentation.dictionary.length === 1 ? "1 rule learned" : `${presentation.dictionary.length} rules learned`, presentation.slides.length === 1 ? "1 slide" : `${presentation.slides.length} slides`, ...(ai ? ["AI fixes on"] : [])].map((t) => (
             <li key={t} className="flex items-center gap-2 font-semibold"><Icon name="check" className="text-plum-9" />{t}</li>
           ))}
           <li className="w-full"><UsageMeter /></li>

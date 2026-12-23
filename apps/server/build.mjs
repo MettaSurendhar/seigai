@@ -10,5 +10,5 @@ await build({
   format: "esm",
   sourcemap: true,
   // npm packages load from node_modules; the word list JSON is bundled in.
-  external: ["express", "socket.io", "zod", "dotenv", "diff", "@anthropic-ai/sdk"],
+  external: ["express", "socket.io", "zod", "dotenv", "diff"],
 });

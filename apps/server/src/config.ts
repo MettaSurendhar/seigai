@@ -39,8 +39,8 @@ const envSchema = z
     VISITOR_PREVIEWS_PER_DAY: int(20, 0),
     ALL_VISITORS_SESSIONS_PER_DAY: int(60, 0),
     CONTEXT_LLM_ENABLED: flag(false),
-    ANTHROPIC_API_KEY: z.string().optional(),
-    CONTEXT_LLM_MODEL: z.string().default("claude-haiku-5-5"),
+    GROQ_API_KEY: z.string().optional(),
+    CONTEXT_LLM_MODEL: z.string().default("llama-3.3-70b-versatile"),
     CONTEXT_LLM_TIMEOUT_MS: int(700, 1),
     TTS_PROVIDER: z.enum(["signspeak", "elevenlabs", "gemini"]).default("signspeak"),
     ELEVENLABS_API_KEY: z.string().optional(),
@@ -57,8 +57,8 @@ const envSchema = z
         fail("SIGN_SPEAK_API_KEY", "is required when MOCK_SIGN_SPEAK=false");
       }
     }
-    if (env.CONTEXT_LLM_ENABLED && !env.ANTHROPIC_API_KEY) {
-      fail("ANTHROPIC_API_KEY", "is required when CONTEXT_LLM_ENABLED=true");
+    if (env.CONTEXT_LLM_ENABLED && !env.GROQ_API_KEY) {
+      fail("GROQ_API_KEY", "is required when CONTEXT_LLM_ENABLED=true");
     }
     if (env.NODE_ENV === "production") {
       if (DEFAULT_PASSCODES.includes(env.ADMIN_PASSCODE)) fail("ADMIN_PASSCODE", "must be changed from the default in production");

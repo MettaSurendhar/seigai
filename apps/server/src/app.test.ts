@@ -35,7 +35,7 @@ describe("HTTP API", () => {
   it("reports health without a passcode, with security headers", async () => {
     const get = await startApp();
     const res = await get("/api/health");
-    expect(await res.json()).toEqual({ ok: true, mock: true });
+    expect(await res.json()).toEqual({ ok: true, mock: true, ai: false });
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("permissions-policy")).toContain("camera=(self)");
   });

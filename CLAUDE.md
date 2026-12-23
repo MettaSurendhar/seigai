@@ -25,7 +25,7 @@ Jan 5, 2027. Favour a working, polished core over extra features.
 - Monorepo with npm workspaces: `apps/web` (Vite + React + TypeScript + Tailwind) and
   `apps/server` (Node 20 + Express + Socket.IO + TypeScript). Shared types in `packages/shared`.
 - Sign-Speak API for sign recognition (WebRTC), text-to-speech and speech recognition.
-- Optional: Anthropic API (Claude Haiku, model `claude-haiku-5-5`) for the context fixer, behind
+- Optional: Groq API (fast open model, `CONTEXT_LLM_MODEL`) for the context fixer, behind
   the `CONTEXT_LLM_ENABLED` flag.
 - Storage: a JSON file store on the server (`apps/server/data/`) via a small repository module.
   No database for the hackathon.
@@ -44,7 +44,7 @@ Jan 5, 2027. Favour a working, polished core over extra features.
 ## Non-negotiable rules
 
 1. **Never expose `SIGN_SPEAK_API_KEY` to the browser.** The browser only ever receives a
-   one-call client secret (`s8k_cs_...`) minted by our server. Same for `ANTHROPIC_API_KEY`.
+   one-call client secret (`s8k_cs_...`) minted by our server. Same for `GROQ_API_KEY`.
 2. **Protect the free API minutes (we have about 100).** Every feature must work in
    `MOCK_SIGN_SPEAK=true` mode, which replays scripted recognition events and returns a canned
    MP3, with no network calls to Sign-Speak. Develop in mock mode; switch to real mode only to

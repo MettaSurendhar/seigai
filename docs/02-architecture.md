@@ -64,7 +64,7 @@ signstage/
 │  │  └─ feedback.ts
 │  ├─ pipeline/
 │  │  ├─ contextFixer.ts       (dictionary + glossary fixer; optional LLM stage)
-│  │  ├─ llmFixer.ts           (Claude Haiku, guarded; optional)
+│  │  ├─ llmFixer.ts           (Groq, guarded; optional)
 │  │  ├─ voiceQueue.ts         (send delay, hold, ordering, cancel)
 │  │  └─ dictionary.ts         (learn entries from raw→corrected diffs)
 │  ├─ rooms/roomHub.ts         (rooms, presenter/audience membership, hand-raise queue)

@@ -8,9 +8,9 @@ describe("parseConfig", () => {
   });
 
   it("treats empty values as not set", () => {
-    const config = parseConfig({ PORT: "", ANTHROPIC_API_KEY: "" });
+    const config = parseConfig({ PORT: "", GROQ_API_KEY: "" });
     expect(config.PORT).toBe(8787);
-    expect(config.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(config.GROQ_API_KEY).toBeUndefined();
   });
 
   it.each([undefined, "", "s8k_sk_xxx"])("needs a real key in real mode (%s)", (key) => {

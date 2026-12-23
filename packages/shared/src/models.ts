@@ -65,7 +65,8 @@ export const presentationSummarySchema = z.object({
 });
 export type PresentationSummary = z.infer<typeof presentationSummarySchema>;
 
-export const healthSchema = z.object({ ok: z.literal(true), mock: z.boolean() });
+/** ai: the optional AI step of the context fixer is on. */
+export const healthSchema = z.object({ ok: z.literal(true), mock: z.boolean(), ai: z.boolean().optional() });
 export type Health = z.infer<typeof healthSchema>;
 
 export const lineStatusSchema = z.enum(["pending", "held", "speaking", "spoken", "dropped"]);

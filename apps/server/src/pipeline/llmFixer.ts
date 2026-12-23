@@ -1,11 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { diffWords } from "diff";
 import { z } from "zod";
 import type { FixResult, LineChange } from "@signstage/shared";
 import { words } from "../text/words";
 
-/** Stage 3 of the context fixer (docs/04 §3). Real (Claude) and test versions exist. */
+/** Stage 3 of the context fixer (docs/04 §3). Real (Groq) and test versions exist. */
 export interface LlmFixer {
   /** The corrected line, or undefined on any failure. Never throws. */
   fix(input: LlmFixInput): Promise<string | undefined>;
@@ -25,36 +23,56 @@ If the text is already fine or you are unsure, return it unchanged.
 Reply with JSON only: {"text": string, "changed": boolean}.`;
 
 const replySchema = z.object({ text: z.string(), changed: z.boolean() });
+const completionSchema = z.object({
+  choices: z.array(z.object({ finish_reason: z.string().nullable().optional(), message: z.object({ content: z.string().nullable() }) })).min(1),
+});
 
-/** Claude Haiku: thinking off and low effort, because every millisecond delays the voice. */
-export class ClaudeLlmFixer implements LlmFixer {
+export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+/** The user message: glossary, nearby slide text, the last lines, then the line to fix. */
+export function promptFor({ text, glossary, slideText, previousLines }: LlmFixInput): string {
+  return [
+    `Glossary: ${glossary.join(", ") || "(none)"}`,
+    `Current slide text:\n${slideText.slice(0, 1000) || "(none)"}`,
+    `Previous lines:\n${previousLines.join("\n") || "(none)"}`,
+    `Line to fix:\n${text}`,
+  ].join("\n\n");
+}
+
+/**
+ * Groq (OpenAI-compatible chat completions), JSON mode, temperature 0. Fast models keep
+ * the voice moving; any error, timeout or odd reply returns undefined and stage 2 is used.
+ */
+export class GroqLlmFixer implements LlmFixer {
   constructor(
-    private readonly client: Anthropic,
+    private readonly apiKey: string,
     private readonly model: string,
     private readonly timeoutMs: number,
+    private readonly url = GROQ_URL,
   ) {}
 
-  async fix({ text, glossary, slideText, previousLines }: LlmFixInput): Promise<string | undefined> {
-    const content = [
-      `Glossary: ${glossary.join(", ") || "(none)"}`,
-      `Current slide text:\n${slideText.slice(0, 1000) || "(none)"}`,
-      `Previous lines:\n${previousLines.join("\n") || "(none)"}`,
-      `Line to fix:\n${text}`,
-    ].join("\n\n");
+  async fix(input: LlmFixInput): Promise<string | undefined> {
     try {
-      const response = await this.client.messages.parse(
-        {
+      const res = await fetch(this.url, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
           model: this.model,
+          temperature: 0,
           max_tokens: 400,
-          thinking: { type: "disabled" },
-          output_config: { effort: "low", format: zodOutputFormat(replySchema) },
-          system: SYSTEM,
-          messages: [{ role: "user", content }],
-        },
-        { timeout: this.timeoutMs, maxRetries: 0 },
-      );
-      if (response.stop_reason !== "end_turn" || !response.parsed_output) return undefined;
-      return response.parsed_output.changed ? response.parsed_output.text : text;
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SYSTEM },
+            { role: "user", content: promptFor(input) },
+          ],
+        }),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (!res.ok) return undefined;
+      const choice = completionSchema.parse(await res.json()).choices[0]!;
+      if (choice.finish_reason && choice.finish_reason !== "stop") return undefined;
+      const reply = replySchema.parse(JSON.parse(choice.message.content ?? ""));
+      return reply.changed ? reply.text : input.text;
     } catch {
       return undefined; // timeout, network, rate limit, bad output: keep stage 2
     }

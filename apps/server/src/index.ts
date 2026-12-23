@@ -1,13 +1,12 @@
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Anthropic from "@anthropic-ai/sdk";
 import dotenv from "dotenv";
 import { createApp } from "./app";
 import { createSignSpeakServices } from "./signspeak";
 import { parseConfig } from "./config";
 import { logger } from "./logger";
-import { ClaudeLlmFixer } from "./pipeline/llmFixer";
+import { GroqLlmFixer } from "./pipeline/llmFixer";
 import { EventLog } from "./analytics/eventLog";
 import { AudioStore } from "./audio/audioStore";
 import { DailyLimits } from "./limits/dailyLimits";
@@ -35,11 +34,11 @@ async function main(): Promise<void> {
   const audio = new AudioStore();
   const llm = config.CONTEXT_LLM_ENABLED
     ? {
-        fixer: new ClaudeLlmFixer(new Anthropic({ apiKey: config.ANTHROPIC_API_KEY }), config.CONTEXT_LLM_MODEL, config.CONTEXT_LLM_TIMEOUT_MS),
+        fixer: new GroqLlmFixer(config.GROQ_API_KEY ?? "", config.CONTEXT_LLM_MODEL, config.CONTEXT_LLM_TIMEOUT_MS),
         timeoutMs: config.CONTEXT_LLM_TIMEOUT_MS,
       }
     : undefined;
-  if (llm) logger.info(`AI context fixer on (${config.CONTEXT_LLM_MODEL})`);
+  if (llm) logger.info(`AI context fixer on (Groq, ${config.CONTEXT_LLM_MODEL})`);
   const limits = new DailyLimits();
   const log = new EventLog(path.join(dataDir, "usage"));
   const app = createApp({ config, store, signSpeak, webDir, hub, audio, llm, limits, log });

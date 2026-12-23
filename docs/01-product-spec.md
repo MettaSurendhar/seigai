@@ -124,7 +124,7 @@ raise hand + push-to-talk), mock mode, deployed demo.
 **Nice to have (only if MVP is done):**
 - Room reactions `[laughter]` `[applause]` `[music]` from a room microphone (Speechmatics real time
   audio events) — see `docs/04-live-pipeline.md` §6.
-- LLM context fixer (Claude Haiku) on top of the dictionary/glossary fixer.
+- LLM context fixer (Groq) on top of the dictionary/glossary fixer.
 - Expressive voice provider (ElevenLabs or Gemini TTS) for tone control beyond Sign-Speak's two voices.
 - Tone tags on questions, labelled as inferred (e.g. "(sounds excited)").
 - Export: transcript of the talk (presenter lines + questions) as .txt/.vtt.
