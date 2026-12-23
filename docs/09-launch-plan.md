@@ -17,7 +17,6 @@ Quota: about 100 Sign-Speak minutes in total. Budget below keeps a 30-minute res
 3. Fill in the secret settings when asked:
    - `ADMIN_PASSCODE`: a long passcode only you know (opens the usage page, no minute limits).
    - `SIGN_SPEAK_API_KEY`: your key.
-   - `PUBLIC_BASE_URL`: the site address Render gives you (for example `https://seigai.onrender.com`).
 4. Wait for the first deploy, open the site, and check `/api/health` shows `"mock": false`.
 5. Open the site on your phone over mobile data: the audience link and QR must work there too.
 

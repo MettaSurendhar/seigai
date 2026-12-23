@@ -66,7 +66,7 @@ test instructions are at `/about`. Live through Jan 5, 2027.
    - A spoken question from a phone appears with punctuation.
    - `docs/07` manual checklist (Chrome, iPhone Safari, Android Chrome).
 2. **Deploy**: create the Render service from `render.yaml`; set
-   `ADMIN_PASSCODE`, `SIGN_SPEAK_API_KEY`, `PUBLIC_BASE_URL` (and `ANTHROPIC_API_KEY` +
+   `ADMIN_PASSCODE`, `SIGN_SPEAK_API_KEY` (and `ANTHROPIC_API_KEY` +
    `CONTEXT_LLM_ENABLED=true` only if you want the AI fixer). Open `/about` from a fresh device.
 3. **Demo video** (≤ 3 min, consenting people only, no copyrighted music): script in `docs/07`.
 4. **Submit by Dec 31 afternoon ET**, after checking every link in a private window.
