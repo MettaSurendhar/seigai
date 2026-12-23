@@ -39,7 +39,9 @@ export function databaseHost(url: string): string {
  * connections and sleep; the pool reconnects on the next query.
  */
 export async function connectPostgres(url: string): Promise<{ sql: Sql; close: () => Promise<void> }> {
-  const pool = new pg.Pool({ connectionString: url, max: 3, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 15_000 });
+  // pg 8 already treats sslmode=require as verify-full and warns about it; ask for that by name.
+  const connectionString = url.replace(/([?&])sslmode=(?:require|prefer|verify-ca)(?=&|$)/, "$1sslmode=verify-full");
+  const pool = new pg.Pool({ connectionString, max: 3, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 15_000 });
   // A connection the server closed while idle must not crash the app.
   pool.on("error", (error) => logger.warn("Database connection dropped:", error.message));
   const sql: Sql = async (text, params) => {
