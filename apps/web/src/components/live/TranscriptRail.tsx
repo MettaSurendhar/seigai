@@ -106,7 +106,7 @@ export function TranscriptRail({ lines, preview, sendDelayMs, questions, handQue
                 {earlier.map((l) => (
                   <li key={l.id} className="grid grid-cols-[52px_1fr] gap-2.5 text-muted">
                     <time className="pt-0.5 text-[13px] text-plum-8 tabular-nums">{time(l.createdAt)}</time>
-                    <span>{l.status === "dropped" ? <><span className="badge mr-2 align-middle text-[12px]">Dropped</span><s>{l.text}</s></> : l.text}</span>
+                    <span>{l.status === "dropped" ? <><span className="badge mr-2 align-middle text-[12px]">Dropped</span><s>{l.text}</s></> : <FixedText text={l.text} changes={l.changes} />}</span>
                   </li>
                 ))}
               </ul>

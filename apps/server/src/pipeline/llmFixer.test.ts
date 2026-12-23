@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GroqLlmFixer, guardLlmOutput, llmChanges, llmStage, promptFor, type LlmFixer } from "./llmFixer";
+import { GroqLlmFixer, groqOptions, parseGroqDuration, rateLimitPauseMs, guardLlmOutput, llmChanges, llmStage, mergeChanges, promptFor, type LlmFixer } from "./llmFixer";
 
 const stage2 = { text: "we use kafka to stream check-in events", changes: [] };
 const input = { glossary: ["Kafka"], slideText: "Kafka streams every check-in event", previousLines: [] };
@@ -45,11 +45,32 @@ describe("llmStage", () => {
 });
 
 describe("llmChanges", () => {
-  it("pairs replaced words", () => {
+  it("pairs replaced words, keeping punctuation with its word", () => {
     expect(llmChanges("we use cafka", "We use Kafka")).toEqual([
       { from: "we", to: "We", reason: "llm" },
       { from: "cafka", to: "Kafka", reason: "llm" },
     ]);
+    expect(llmChanges("store all check in events", "stores all check-in events.")).toEqual([
+      { from: "store", to: "stores", reason: "llm" },
+      { from: "check in events", to: "check-in events.", reason: "llm" },
+    ]);
+  });
+});
+
+describe("mergeChanges", () => {
+  it("orders changes as they appear in the line", () => {
+    const text = "We use Kafka and Grafana.";
+    const stage2 = [{ from: "cafka", to: "Kafka", reason: "dictionary" as const }, { from: "grafona", to: "Grafana", reason: "glossary" as const }];
+    const ai = llmChanges("we use Kafka and Grafana", text);
+    expect(mergeChanges(text, stage2, ai)).toEqual([
+      { from: "we", to: "We", reason: "llm" },
+      { from: "cafka", to: "Kafka", reason: "dictionary" },
+      { from: "grafona", to: "Grafana.", reason: "glossary" },
+    ]);
+  });
+
+  it("drops an earlier fix the AI rewrote away", () => {
+    expect(mergeChanges("Data flows on.", [{ from: "cafka", to: "Kafka", reason: "dictionary" }], [])).toEqual([]);
   });
 });
 
@@ -62,7 +83,11 @@ describe("fixLine with the AI stage", async () => {
     const result = await fixLine("we use cafka", samplePresentation(), 0, { fixer, timeoutMs: 700 });
     expect(seen).toBe("we use Kafka");
     expect(result.text).toBe("We use Kafka.");
-    expect(result.changes.map((c) => c.reason)).toEqual(["dictionary", "llm", "llm"]);
+    // "We" first (AI), then "cafka" → "Kafka." as one change that keeps what IRIS heard.
+    expect(result.changes).toEqual([
+      { from: "we", to: "We", reason: "llm" },
+      { from: "cafka", to: "Kafka.", reason: "dictionary" },
+    ]);
   });
 });
 
@@ -81,6 +106,23 @@ describe("GroqLlmFixer", () => {
     const body = JSON.parse(String(init?.body)) as { model: string; temperature: number; response_format: unknown; messages: { content: string }[] };
     expect(body).toMatchObject({ model: "some-model", temperature: 0, response_format: { type: "json_object" } });
     expect(body.messages[1]!.content).toBe(promptFor(input));
+  });
+
+  it("turns reasoning off for Qwen 3 and low for gpt-oss", async () => {
+    expect(groqOptions("qwen/qwen3.8-27b")).toEqual({ reasoning_effort: "none" });
+    expect(groqOptions("openai/gpt-oss-20b")).toEqual({ reasoning_effort: "low" });
+    expect(groqOptions("some-other-model")).toEqual({});
+    reply(JSON.stringify({ text: "x", changed: false }));
+    await new GroqLlmFixer("k", "qwen/qwen3.8-27b", 700).fix(input);
+    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0]![1]?.body))).toMatchObject({ reasoning_effort: "none" });
+  });
+
+  it("warms the model at most once a minute", () => {
+    reply(JSON.stringify({ text: "Hello everyone.", changed: false }));
+    const fixer = new GroqLlmFixer("k", "m", 700);
+    fixer.warm();
+    fixer.warm();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the line when the model says nothing changed", async () => {
@@ -104,5 +146,48 @@ describe("GroqLlmFixer", () => {
     const started = Date.now();
     await expect(new GroqLlmFixer("k", "m", 50).fix(input)).resolves.toBeUndefined();
     expect(Date.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe("Groq rate limits", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("reads Groq durations", () => {
+    expect(parseGroqDuration("8h9m36s")).toBe(29_376_000);
+    expect(parseGroqDuration("1.74s")).toBe(1740);
+    expect(parseGroqDuration("247ms")).toBe(247);
+    expect(parseGroqDuration(null)).toBeUndefined();
+  });
+
+  it("pauses until the limit that ran out lifts", () => {
+    expect(rateLimitPauseMs(new Headers({ "retry-after": "30" }))).toBe(30_000);
+    expect(rateLimitPauseMs(new Headers({ "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "2h" }))).toBe(7_200_000);
+    expect(rateLimitPauseMs(new Headers({ "x-ratelimit-remaining-requests": "5", "x-ratelimit-reset-tokens": "2.5s" }))).toBe(2500);
+    expect(rateLimitPauseMs(new Headers())).toBe(60_000);
+  });
+
+  it("stops calling Groq after a 429 until the pause ends", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => Response.json({ error: { message: "rate limit" } }, { status: 429, headers: { "retry-after": "60" } })));
+    const fixer = new GroqLlmFixer("k", "m", 700);
+    const input = { text: "we use cafka", glossary: [], slideText: "", previousLines: [] };
+    await expect(fixer.fix(input)).resolves.toBeUndefined();
+    expect(fixer.pausedUntil()).toBeGreaterThan(Date.now() + 50_000);
+    await expect(fixer.fix(input)).resolves.toBeUndefined();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("needsAi", async () => {
+  const { needsAi } = await import("./fixLine");
+  const { samplePresentation } = await import("../store/testing");
+  const p = { ...samplePresentation(), glossary: ["Kafka", "Grafana"] };
+  it("skips clean lines whose unusual words are the talk's own terms", () => {
+    expect(needsAi("Today we use Kafka and Grafana.", p)).toBe(false);
+    expect(needsAi("Thank you all for coming today!", p)).toBe(false);
+  });
+  it("calls the AI for missing capitals or punctuation, or an unknown unusual word", () => {
+    expect(needsAi("we use Kafka.", p)).toBe(true);
+    expect(needsAi("We use Kafka", p)).toBe(true);
+    expect(needsAi("We send it to Zookeper.", p)).toBe(true);
   });
 });

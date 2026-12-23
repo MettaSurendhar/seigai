@@ -69,7 +69,7 @@ export function createApp({ config, store, signSpeak, webDir, hub = new RoomHub(
 
   // No sign-in: each device is identified by an anonymous id; passcodes are optional.
   const who = identify(config);
-  app.use("/api/health", healthRoutes(signSpeak.mock, Boolean(llm)));
+  app.use("/api/health", healthRoutes(signSpeak.mock, llm ? () => llm.fixer.pausedUntil?.() : undefined));
   app.use("/api", publicRoomRoutes(hub, audio));
   app.use("/api/presentations", who, presentationRoutes(store), dictionaryRoutes(store, signSpeak, llm));
   app.use("/api/voice", who, voiceRoutes(signSpeak, limits, config.VISITOR_PREVIEWS_PER_DAY));

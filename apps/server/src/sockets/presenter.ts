@@ -74,6 +74,7 @@ export function registerPresenter(ctx: SocketContext, socket: SignStageSocket): 
     if (!room || room.status !== "live" || room.presentation.id !== presentationId) {
       room = hub.create(presentation, (code) => queueDeps(ctx, code), config.DEFAULT_SEND_DELAY_MS);
       logger.info(`Room ${room.code} opened`);
+      ctx.llm?.fixer.warm?.(); // so the first signed line is not slowed by a cold model
       ctx.log?.record({ type: "room_opened", v: visitor ?? "team", role: "presenter", device: parseUserAgent(socket.handshake.headers["user-agent"]) });
     } else {
       room.refresh(presentation);

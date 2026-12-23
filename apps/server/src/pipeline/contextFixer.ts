@@ -1,5 +1,5 @@
 import type { DictionaryEntry, FixResult, LineChange, Slide } from "@signstage/shared";
-import { isCommonWord, normalizePhrase, words } from "../text/words";
+import { isCommonWord, isFunctionWord, normalizePhrase, words } from "../text/words";
 import { jaroWinkler, similarLength } from "./similarity";
 import { extractTerms } from "./terms";
 
@@ -122,7 +122,9 @@ function glossaryStage(text: string, context: FixContext, taken: Replacement[], 
     const two = tokens[i + 1];
     if (one.word.length >= 3 && !isCommonWord(one.word) && consider(one.start, one.end, one.word)) continue;
     // Two words written apart: "post gres" → PostgreSQL, "graph anna" → Grafana.
-    if (two && /^ +$/.test(text.slice(one.end, two.start))) {
+    // Never swallow a small word ("to grafana"), and let a word that matches on its own win.
+    const pairable = two && !isFunctionWord(one.word) && !(two.word.length >= 3 && !isCommonWord(two.word) && bestMatch(two.word, list, threshold));
+    if (two && pairable && /^ +$/.test(text.slice(one.end, two.start))) {
       const joined = `${one.word} ${two.word}`;
       const unusual = !isCommonWord(one.word) || !isCommonWord(two.word);
       if (unusual && !isCommonWord(joined.replace(" ", "")) && consider(one.start, two.end, joined)) i++;

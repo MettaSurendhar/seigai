@@ -64,10 +64,19 @@ Output: `{ text, changes[] }`. Must run in < 20 ms for stages 1–2.
 - Record reason `glossary`.
 
 **Stage 3 — LLM fixer (optional, `CONTEXT_LLM_ENABLED=true`).**
-- Model: a fast Groq model (`CONTEXT_LLM_MODEL`, default `llama-3.3-70b-versatile`) through
+- Model: a fast Groq model (`CONTEXT_LLM_MODEL`, default `qwen/qwen3.8-27b`, reasoning off) through
   Groq's OpenAI-compatible chat completions API with JSON mode, temperature 0, **hard timeout
   700 ms** — on timeout or error, use stage 2 output. (Changed from Claude Haiku on Dec 23, 2026:
   no Anthropic key was available.)
+- **As built (Groq):** `qwen/qwen3.8-27b` with `reasoning_effort: "none"` measured 140–330 ms per line
+  (gpt-oss models 330–660 ms with worse casing). The free key allows **100 requests a day per
+  model** and 8,000 tokens a minute, so: (1) lines that already start with a capital, end with
+  punctuation and contain no unusual word outside the talk's terms skip the AI (`needsAi` in
+  `fixLine.ts`); (2) after a 429 the fixer stops calling Groq until the limit resets (Retry-After
+  or the `x-ratelimit-reset-*` headers) and lines keep the dictionary and slide fixes; (3)
+  `/api/health` reports `ai` and `aiPausedUntil`, shown in the go-live lobby; (4) the model is
+  warmed when a room opens. AI edits are merged with earlier fixes and listed in line order, so the
+  transcript highlights every change, including on earlier lines.
 - Prompt (system):
   > You correct machine translations of American Sign Language into English for a live talk.
   > Fix ONLY: spelling of names and technical terms (use the glossary and slide text), casing,

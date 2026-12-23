@@ -56,6 +56,11 @@ describe("fixText: glossary stage", () => {
     expect(fixText("we use k a f k a", context({ glossary: ["Kafka"] })).text).toBe("we use Kafka");
   });
 
+  it("never swallows a neighbouring word into a term", () => {
+    expect(fixText("send event to grafana", context({ slides })).text).toBe("send event to Grafana");
+    expect(fixText("data goes into kafka now", context({ slides })).text).toBe("data goes into Kafka now");
+  });
+
   it("never changes common words or text far from any term", () => {
     const text = "The graph shows the queue at the clinic, and Zorblat too.";
     expect(fixText(text, context({ slides, glossary: ["Grafana", "Kafka"] }))).toEqual({ text, changes: [] });

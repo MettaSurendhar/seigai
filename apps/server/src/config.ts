@@ -40,7 +40,7 @@ const envSchema = z
     ALL_VISITORS_SESSIONS_PER_DAY: int(60, 0),
     CONTEXT_LLM_ENABLED: flag(false),
     GROQ_API_KEY: z.string().optional(),
-    CONTEXT_LLM_MODEL: z.string().default("llama-3.3-70b-versatile"),
+    CONTEXT_LLM_MODEL: z.string().default("qwen/qwen3.8-27b"),
     CONTEXT_LLM_TIMEOUT_MS: int(700, 1),
     TTS_PROVIDER: z.enum(["signspeak", "elevenlabs", "gemini"]).default("signspeak"),
     ELEVENLABS_API_KEY: z.string().optional(),
