@@ -26,7 +26,7 @@ export function Audience() {
 
   const s = room.state;
   const roomSpeakers = s?.audienceMode === "room";
-  const status = !room.connected ? ["Reconnecting…", "badge-hold"] : !s ? ["Connecting…", ""] : s.status === "ended" ? ["Ended", ""] : !s.presenterOnline ? ["Waiting for presenter", ""] : s.hold ? ["Paused", "badge-hold"] : ["Live", "badge-live"];
+  const status = !room.connected ? ["Reconnecting…", "badge-hold"] : !s ? ["Connecting…", ""] : s.status === "ended" ? ["Ended", ""] : !s.presenterOnline ? ["Waiting for presenter", ""] : !s.presenting ? ["Starting soon", ""] : s.hold ? ["Paused", "badge-hold"] : ["Live", "badge-live"];
 
   return (
     <div className="flex h-dvh flex-col bg-bg">

@@ -38,6 +38,7 @@ export const presenterToServer = {
   "questions:pause": z.object({ paused: z.boolean() }),
   "hand:grant": z.object({ socketId: z.string().min(1) }),
   "hand:revoke": z.object({ socketId: z.string().min(1) }),
+  "session:start": empty,
   "session:end": empty,
   "room:mode": z.object({ mode: audienceModeSchema }),
   /** A question heard by the room microphone on the presenter's device. */
@@ -63,6 +64,8 @@ export const audienceToServer = {
 
 export const roomStateSchema = z.object({
   status: z.enum(["live", "ended"]),
+  /** False while the presenter is still in the lobby; true once they press Start presenting. */
+  presenting: z.boolean(),
   /** True while the presenter's socket is connected. */
   presenterOnline: z.boolean(),
   hold: z.boolean(),

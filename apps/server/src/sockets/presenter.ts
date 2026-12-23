@@ -141,6 +141,13 @@ export function registerPresenter(ctx: SocketContext, socket: SignStageSocket): 
     broadcastState(ctx, room);
   });
 
+  on(socket, "session:start", presenterToServer["session:start"], () => {
+    const room = ownRoom();
+    if (!room || room.presenting) return;
+    room.presenting = true;
+    broadcastState(ctx, room);
+  });
+
   on(socket, "session:end", presenterToServer["session:end"], () => {
     const room = ownRoom();
     if (!room) return;

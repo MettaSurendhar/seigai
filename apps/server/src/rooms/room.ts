@@ -13,6 +13,8 @@ export class Room {
   endedAt?: number;
   slideIndex = 0;
   questionsPaused = false;
+  /** Set when the presenter leaves the lobby. */
+  presenting = false;
   audienceMode: AudienceMode = "personal";
   readonly startedAt = Date.now();
   readonly listeners = new Map<string, Listener>();
@@ -38,6 +40,7 @@ export class Room {
   get state(): RoomState {
     return {
       status: this.status,
+      presenting: this.presenting,
       presenterOnline: Boolean(this.presenterSocketId),
       hold: this.queue.isHeld,
       title: this.presentation.title,

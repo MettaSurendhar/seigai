@@ -60,6 +60,14 @@ export function Live() {
   const delays = room.lines.filter((l) => l.delayMs !== undefined).sort((a, b) => a.createdAt - b.createdAt).slice(-3);
   const delaySeconds = delays.length ? delays.reduce((s, l) => s + (l.delayMs ?? 0), 0) / delays.length / 1000 : undefined;
 
+  // Tell the audience the talk has begun (also after a reload or a reconnect).
+  const { startPresenting } = room;
+  const joined = room.state !== undefined;
+  const presenting = room.state?.presenting ?? false;
+  useEffect(() => {
+    if (liveSince && joined && !presenting) startPresenting();
+  }, [liveSince, joined, presenting, startPresenting]);
+
   async function start() {
     void speaker.unlock(); // the click lets this device play sound in room mode; never wait on it
     const since = Date.now();

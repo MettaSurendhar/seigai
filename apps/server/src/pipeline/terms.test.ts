@@ -21,4 +21,8 @@ describe("suggestGlossary", () => {
     ];
     expect(suggestGlossary(slides, ["grafana"])).toEqual(["Kafka"]);
   });
+
+  it("skips everyday slide words such as Demo and Agenda", () => {
+    expect(extractTerms("Demo talk\nAgenda\nApache Kafka")).toEqual(["Apache", "Kafka", "Apache Kafka"]);
+  });
 });

@@ -80,6 +80,7 @@ export function useLiveRoom(presentationId: string) {
       socketRef.current?.emit("delay:set", { sendDelayMs: ms });
     },
     setSlide: (index: number) => socketRef.current?.emit("slide:set", { index }),
+    startPresenting: useCallback(() => socketRef.current?.emit("session:start", {}), []),
     end: () => {
       track("live_end", { lines: lines.length });
       socketRef.current?.emit("session:end", {});

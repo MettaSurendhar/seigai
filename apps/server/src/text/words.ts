@@ -9,7 +9,9 @@ import us35 from "wordlist-english/american-words-35.json";
  * About 39,000 common English words (SCOWL sizes 10–35). Names such as Kafka or
  * Grafana are not in it, so the fixer only looks at unusual words.
  */
-const COMMON = new Set<string>([...tier10, ...tier20, ...tier35, ...us10, ...us20, ...us35].map((w) => w.toLowerCase()));
+/** Everyday slide words the lists miss, so they are not suggested as names or terms. */
+const SLIDE_WORDS = ["demo", "demos", "intro", "outro", "faq", "faqs", "takeaway", "takeaways", "roadmap", "agenda", "recap"];
+const COMMON = new Set<string>([...tier10, ...tier20, ...tier35, ...us10, ...us20, ...us35, ...SLIDE_WORDS].map((w) => w.toLowerCase()));
 
 /** "real-time" counts as common when each part is. */
 export const isCommonWord = (word: string): boolean => {

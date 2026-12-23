@@ -63,8 +63,13 @@ describe("rooms over Socket.IO", () => {
     const listener = await client();
     const stats = next<{ listeners: number }>(presenter, "room:stats");
     const audienceJoin = (await listener.emitWithAck("audience:join", { roomCode: joined.roomCode })) as AudienceJoinAck;
-    expect(audienceJoin).toMatchObject({ ok: true, state: { status: "live", presenterOnline: true, title: "Demo talk" } });
+    expect(audienceJoin).toMatchObject({ ok: true, state: { status: "live", presenterOnline: true, presenting: false, title: "Demo talk" } });
     expect((await stats).listeners).toBe(1);
+    // Leaving the lobby tells the audience the talk has started.
+    const started = next<{ presenting: boolean }>(listener, "room:state", (st) => st.presenting);
+    presenter.emit("session:start", {});
+    listener.emit("session:start", {}); // ignored: only the presenter starts the talk
+    expect((await started).presenting).toBe(true);
 
     const play = next<{ lineId: string; text: string; audioUrl: string }>(listener, "voice:play");
     const caption = next<{ text: string }>(listener, "caption");

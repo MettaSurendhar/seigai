@@ -29,7 +29,10 @@ export function CaptionScreen() {
       <header className="flex items-center gap-3.5 px-6 py-5 sm:px-12">
         <span className="logo-mark"><Icon name="sign" /></span>
         <h1 className="truncate text-[22px] font-bold">{s?.title ?? "Connecting…"}</h1>
-        {s && <span className={`badge ${s.hold ? "badge-hold" : "badge-live"}`}>{!s.hold && <span className="pulse" />}{s.status === "ended" ? "Ended" : s.hold ? "Paused" : "Live"}</span>}
+        {s && (() => {
+          const [label, style] = s.status === "ended" ? ["Ended", ""] : !s.presenting ? ["Starting soon", ""] : s.hold ? ["Paused", "badge-hold"] : ["Live", "badge-live"];
+          return <span role="status" className={`badge ${style}`}>{style === "badge-live" && <span className="pulse" />}{label}</span>;
+        })()}
         <span className="ml-auto"><ThemeToggle /></span>
       </header>
       <main id="main" className="grid items-center gap-8 px-6 sm:px-12 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
