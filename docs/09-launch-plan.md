@@ -3,6 +3,12 @@
 Deadline: Dec 31, 2026, 11:59 PM ET (submit by the afternoon). Site live through Jan 5, 2027.
 Quota: about 100 Sign-Speak minutes in total. Budget below keeps a 30-minute reserve.
 
+**Status (Dec 24, 2026):** Steps 1 and 2 are done. The code is at
+https://github.com/MettaSurendhar/seigai and the site is live at https://seigai.onrender.com
+(free plan, Neon Postgres, Groq AI fixes; `.github/workflows/keep-awake.yml` pings it every
+14 minutes through Jan 6). Real-mode tests of sessions, voice, questions and limits passed. Left:
+the ASL clip recognition test (Step 3), the demo video and the submission.
+
 ## Step 1 — Put the code on GitHub (15 min)
 
 1. Create a **private** GitHub repository (you can make it public before submitting).

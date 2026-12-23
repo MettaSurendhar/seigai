@@ -1,0 +1,32 @@
+# Keeps the free Render service awake for judges (it sleeps after 15 minutes without visits,
+# and the next visit then waits about a minute). Stops by itself after judging ends.
+name: Keep the site awake
+
+on:
+  schedule:
+    - cron: "*/14 * * * *" # GitHub may run scheduled jobs a few minutes late
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Visit the health check
+        run: |
+          if [ "$(date -u +%Y%m%d)" -gt 20270106 ]; then
+            echo "Judging is over (after Jan 6, 2027): nothing to do."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if curl --silent --show-error --max-time 100 https://seigai.onrender.com/api/health | grep -q '"ok":true'; then
+              echo "Seigai is awake."
+              exit 0
+            fi
+            echo "Attempt $attempt did not answer yet; waiting for the service to wake."
+            sleep 20
+          done
+          echo "Seigai did not answer after three tries."
+          exit 1

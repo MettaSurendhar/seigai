@@ -249,6 +249,22 @@ say so; "Real test" means only a real session can confirm it.
 9. **(New) Is `addTransceiver("audio", { direction: "sendonly" })` accepted for the empty audio
    section?** Not documented. **Real test.**
 
+**Real-test results (Dec 23, 2026, real mode, about 17 seconds of quota in total):**
+- Q1, Q2, Q9: the account accepted the first try, **mode A** (continuous recognition with sign
+  activity detection), with the nested secret body and the `sendonly` empty audio section; no
+  fallback was needed.
+- Q3: an ASR-only call with the microphone track and an `inactive` video section works
+  (audience and room-microphone questions were captioned).
+- Q4: ASR output **is cased and punctuated** ("How does the system handle Kafka streams when the
+  network is slow?"). A pause ends an item with a full stop; the app joins items that continue a
+  sentence ("streams. When" → "streams when").
+- Q7: the hackathon quota is `limit_seconds: 36000` (600 minutes), not about 100 minutes.
+- Timing: client secret about 0.3 s, `POST /realtime/calls` about 1.3 s, ready to sign after
+  3.5–5 s in total (one cold call took 9.6 s). Text to speech for a one-sentence line plays within
+  about 2–3 s of the line, including the 1 s send delay.
+- Q8 (Location header) is still unverified; hang-up also works through the `session.id` fallback.
+- Not yet tested for real: recognition accuracy on real signing (needs a consented ASL clip).
+
 Other facts from the docs, used in M1:
 - Error body: `{ "error": { "type", "code", "message", "param" }, "request_id" }`; header
   `request-id`. Server event `error` has `{ error: { type, code, message, param }, fatal }`.
