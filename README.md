@@ -78,7 +78,7 @@ Other commands: `npm test` (Vitest, all workspaces), `npm run typecheck`, `npm r
 
 `render.yaml` describes one Render web service (HTTPS is required for camera and microphone).
 Set `ADMIN_PASSCODE` (must differ from the default in production),
-`SIGN_SPEAK_API_KEY` in the Render dashboard. The blueprint attaches a
+and `SIGN_SPEAK_API_KEY` in the Render dashboard. The blueprint attaches a
 1 GB persistent disk at `/var/data` (`DATA_DIR`), so talks, slides and learned rules survive
 restarts and redeploys; Render's own file system is wiped on each deploy. A "Demo talk" with an
 illustrated six-slide deck is added on first boot; the same deck is in
