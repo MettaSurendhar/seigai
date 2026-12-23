@@ -40,6 +40,8 @@ const envSchema = z
     ALL_VISITORS_SESSIONS_PER_DAY: int(60, 0),
     CONTEXT_LLM_ENABLED: flag(false),
     GROQ_API_KEY: z.string().optional(),
+    /** Postgres connection string (Neon, Supabase…). When set, talks and usage live there instead of DATA_DIR. */
+    DATABASE_URL: z.string().optional(),
     CONTEXT_LLM_MODEL: z.string().default("qwen/qwen3.8-27b"),
     CONTEXT_LLM_TIMEOUT_MS: int(700, 1),
     TTS_PROVIDER: z.enum(["signspeak", "elevenlabs", "gemini"]).default("signspeak"),

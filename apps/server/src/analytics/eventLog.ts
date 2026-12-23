@@ -5,8 +5,17 @@ import { logger } from "../logger";
 
 export type { UsageEvent };
 
+/** Where usage events go: daily files (EventLog) or Postgres (PgEventLog). */
+export interface UsageLog {
+  record(event: Omit<UsageEvent, "t"> & { t?: number }): void;
+  /** Waits for pending writes (tests and shutdown). */
+  flush(): Promise<void>;
+  /** Events since `sinceMs` (all when 0), oldest first. */
+  read(sinceMs?: number): Promise<UsageEvent[]>;
+}
+
 /** Append-only daily files: <dir>/usage-YYYY-MM-DD.jsonl. */
-export class EventLog {
+export class EventLog implements UsageLog {
   private queue: Promise<void> = Promise.resolve();
 
   constructor(private readonly dir: string, private readonly now: () => number = Date.now) {}

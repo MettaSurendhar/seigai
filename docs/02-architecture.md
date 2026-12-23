@@ -231,8 +231,11 @@ active `hand:granted` for that socket in that room. Rate-limit both (e.g. 10/min
   reached). Daily JSON Lines files in `DATA_DIR/usage`. `GET /api/analytics/summary?days=` and
   `/api/analytics/events.csv` are admin-only and feed the `/usage` page. No names or IP addresses.
 - Web routes: `/r/:code/screen` is the projector caption screen (no sound).
-- `DATA_DIR` sets where talks are saved (default `apps/server/data`); on Render it is a
-  persistent disk at `/var/data`. The demo seed adds illustrated slides to a demo that has none,
+- Storage: with `DATABASE_URL` (free Postgres such as Neon), talks are rows of
+  `seigai_presentations` (JSON) and usage events rows of `seigai_usage_events`, read once into
+  memory and written through (`store/pgStore.ts`, `analytics/pgEventLog.ts`; tables created on
+  start). Without it, files in `DATA_DIR` (default `apps/server/data`). Render's free plan has
+  no persistent disk, hence the database. The demo seed adds illustrated slides to a demo that has none,
   without touching its rules.
 
 ## Deployment

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import express, { type ErrorRequestHandler, type Express } from "express";
-import { EventLog } from "./analytics/eventLog";
+import type { UsageLog } from "./analytics/eventLog";
 import { AudioStore } from "./audio/audioStore";
 import type { Config } from "./config";
 import type { LlmOptions } from "./pipeline/fixLine";
@@ -30,7 +30,7 @@ type AppOptions = {
   llm?: LlmOptions;
   limits?: DailyLimits;
   /** Anonymous usage log. A throwaway one is used when not given (tests). */
-  log?: EventLog;
+  log?: UsageLog;
   /** Built web app. Served when the folder exists. */
   webDir?: string;
 };

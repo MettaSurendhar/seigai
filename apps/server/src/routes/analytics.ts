@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { clientUsageSchema } from "@signstage/shared";
-import type { EventLog } from "../analytics/eventLog";
+import type { UsageLog } from "../analytics/eventLog";
 import { summarize } from "../analytics/summary";
 import { parseUserAgent } from "../analytics/userAgent";
 import { requireAdmin, roleOf, visitorOf } from "../middleware/passcode";
@@ -15,7 +15,7 @@ const csvCell = (v: unknown) => {
 };
 
 /** Anonymous usage: the app reports features; the admin sees the summary on /usage. */
-export function analyticsRoutes(log: EventLog): Router {
+export function analyticsRoutes(log: UsageLog): Router {
   const router = Router();
 
   router.post("/usage-events", rateLimit({ limit: 60, windowMs: 60_000 }), (req, res) => {

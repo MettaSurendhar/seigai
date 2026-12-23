@@ -3,22 +3,17 @@ services:
   - type: web
     name: seigai
     runtime: node
-    plan: starter # free instances sleep; starter stays awake for judges through Jan 5
+    plan: free # talks and usage live in a free Postgres (DATABASE_URL), so no paid disk is needed
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    # Talks, slides and learned rules live here. Without a disk they are lost on every restart.
-    disk:
-      name: seigai-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "20"
       - key: NODE_ENV
         value: production
-      - key: DATA_DIR
-        value: /var/data
+      - key: DATABASE_URL
+        sync: false
       - key: MOCK_SIGN_SPEAK
         value: "false"
       - key: ADMIN_PASSCODE

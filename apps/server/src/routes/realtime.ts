@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { realtimeSecretRequestSchema, type RealtimeMode, type RealtimeSecretResponse } from "@signstage/shared";
-import type { EventLog } from "../analytics/eventLog";
+import type { UsageLog } from "../analytics/eventLog";
 import type { Config } from "../config";
 import { sendError } from "../http";
 import type { DailyLimits } from "../limits/dailyLimits";
@@ -11,7 +11,7 @@ import type { RoomHub } from "../rooms/roomHub";
 import { SignSpeakError } from "../signspeak/client";
 import type { SignSpeakServices } from "../signspeak";
 
-type Deps = { config: Config; signSpeak: SignSpeakServices; hub: RoomHub; limits: DailyLimits; log?: EventLog };
+type Deps = { config: Config; signSpeak: SignSpeakServices; hub: RoomHub; limits: DailyLimits; log?: UsageLog };
 
 /** A question gets one short session: about 60 s of talking plus connecting. */
 const QUESTION_LIMITS = { maxSessionSeconds: 75, idleHangupSeconds: 45 };

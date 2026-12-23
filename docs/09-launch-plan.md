@@ -12,9 +12,10 @@ Quota: about 100 Sign-Speak minutes in total. Budget below keeps a 30-minute res
 ## Step 2 — Deploy on Render (30 min)
 
 1. Sign up at render.com and connect GitHub.
-2. **New → Blueprint**, pick the repository. Render reads `render.yaml`: one web service, the
-   starter plan (stays awake), and a 1 GB disk at `/var/data` for talks and usage logs.
+2. Create a free Postgres at neon.tech and copy its connection string. Then **New → Blueprint**
+   (or a Web Service with the same settings), pick the repository: one free web service.
 3. Fill in the secret settings when asked:
+   - `DATABASE_URL`: the Neon connection string (keeps talks and usage across restarts).
    - `ADMIN_PASSCODE`: a long passcode only you know (opens the usage page, no minute limits).
    - `SIGN_SPEAK_API_KEY`: your key.
 4. Wait for the first deploy, open the site, and check `/api/health` shows `"mock": false`.

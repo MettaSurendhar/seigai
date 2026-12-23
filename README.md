@@ -78,9 +78,11 @@ Other commands: `npm test` (Vitest, all workspaces), `npm run typecheck`, `npm r
 
 `render.yaml` describes one Render web service (HTTPS is required for camera and microphone).
 Set `ADMIN_PASSCODE` (must differ from the default in production),
-and `SIGN_SPEAK_API_KEY` in the Render dashboard. The blueprint attaches a
-1 GB persistent disk at `/var/data` (`DATA_DIR`), so talks, slides and learned rules survive
-restarts and redeploys; Render's own file system is wiped on each deploy. A "Demo talk" with an
+`SIGN_SPEAK_API_KEY` and `DATABASE_URL` in the Render dashboard. Render's free file system is
+wiped on every restart, deploy and sleep, so talks, learned rules and usage events are kept in a
+free Postgres database (Neon recommended): set `DATABASE_URL` to its connection string and the
+server creates its two tables on first start. Without `DATABASE_URL` it uses files in
+`DATA_DIR` (default `apps/server/data`). A "Demo talk" with an
 illustrated six-slide deck is added on first boot; the same deck is in
 `apps/server/seed/demo-talk.pdf` for uploading or for a demo video.
 
@@ -105,4 +107,4 @@ device type, operating system and browser mix, with a CSV export of every event.
 anonymous: a random device id, the feature, and coarse device facts (type, OS, browser, screen
 size, language, time zone). No names, IP addresses, transcripts, audio or video are stored, and
 nothing is counted when the browser sends Do Not Track or Global Privacy Control. Logs are daily
-JSON Lines files in `DATA_DIR/usage`.
+rows in the `seigai_usage_events` table (or JSON Lines files in `DATA_DIR/usage` without a database).
